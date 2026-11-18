@@ -1,0 +1,18 @@
+[package]
+name = "kasette-covenants"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# Tests only: the covenant is compiled and executed by the Kaspa script engine.
+[dev-dependencies]
+silverscript-lang = { git = "https://github.com/kaspanet/silverscript", rev = "15b7bc2" }
+silverscript-abi = { git = "https://github.com/kaspanet/silverscript", rev = "15b7bc2" }
+kaspa-addresses = "2.1.0"
+kaspa-consensus-core = "2.1.0"
+kaspa-txscript = "2.1.0"
+kaspa-txscript-errors = "2.1.0"
+secp256k1 = { version = "0.29.0", features = ["global-context"] }
+
+[lib]
+path = "lib.rs"

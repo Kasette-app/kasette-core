@@ -1,0 +1,71 @@
+pragma silverscript ^0.1.0;
+
+/*
+ * AccessPass bound to KASETTE_PASS_ID (Toccata covenant ID): same rules as
+ * access_pass.sil, plus the covenant links, so that only passes born from
+ * the minter (minter.sil) carry the ID. Version-1 transactions only.
+ *
+ *   renew  - the pass is the only input with the ID and authorizes exactly
+ *            one output with it: its successor, at output 1.
+ *   close  - no output keeps the ID: the pass leaves the covenant for good.
+ */
+contract LinkedPass(
+    pubkey treasury,
+    int priceStandard,
+    int priceLossless,
+    int priceHires,
+    int period,
+    pubkey initOwner,
+    int initTier,
+    int initExpires,
+) {
+    int constant MAX_CLOSE_FEE = 1000000;
+
+    pubkey owner = initOwner;
+    int tier = initTier;
+    int expires = initExpires;
+
+    function priceOf(int t): int {
+        int price = priceHires;
+        if (t == 1) {
+            price = priceStandard;
+        }
+        if (t == 2) {
+            price = priceLossless;
+        }
+        return price;
+    }
+
+    // outputs[0] pays the treasury, outputs[1] is the renewed pass.
+    entry renew(int newTier) {
+        require(newTier >= 1 && newTier <= 3);
+        byte[32] id = OpInputCovenantId(this.activeInputIndex);
+        require(OpCovInputCount(id) == 1);
+        require(OpCovOutputCount(id) == 1);
+        require(OpCovOutputIdx(id, 0) == 1);
+
+        require(tx.daa >= 0);
+        int now = OpTxLockTime();
+        int start = expires;
+        if (now > expires) {
+            start = now;
+        }
+
+        byte[36] treasuryScript = new ScriptPubKeyP2PK(treasury);
+        require(tx.outputs[0].scriptPubKey == byte[](treasuryScript));
+        require(tx.outputs[0].value >= priceOf(newTier));
+
+        require(tx.outputs[1].value >= tx.inputs[this.activeInputIndex].value);
+        validateOutputState(1, State { owner: owner, tier: newTier, expires: start + period });
+    }
+
+    // outputs[0] returns the deposit to the owner.
+    entry close() {
+        byte[32] id = OpInputCovenantId(this.activeInputIndex);
+        require(OpCovOutputCount(id) == 0);
+        require(tx.daa >= expires);
+        byte[36] ownerScript = new ScriptPubKeyP2PK(owner);
+        require(tx.outputs[0].scriptPubKey == byte[](ownerScript));
+        require(tx.outputs[0].value >= tx.inputs[this.activeInputIndex].value - MAX_CLOSE_FEE);
+    }
+}

@@ -1,0 +1,73 @@
+pragma silverscript ^0.1.0;
+
+/*
+ * Kasette AccessPass: one subscription pass per listener, held in a covenant
+ * UTXO. States: active (expires > DAA score) or expired. Revocation for abuse
+ * stays off-chain (AGENTS.md).
+ *
+ *   mint   - a plain transaction (signed by Kastle) that pays the treasury
+ *            and creates this output with State{owner, tier, expires}. The
+ *            indexer only trusts a pass whose mint paid the tier price.
+ *   renew  - no owner signature: anyone may pay to extend (a gift), but the
+ *            owner cannot change and the expiry is computed by the script.
+ *   close  - once the pass has expired, its deposit goes back to the owner.
+ *            No signature either (Kastle cannot sign inside a covenant):
+ *            anyone may broadcast it, the money can only reach the owner.
+ *
+ * Time is the DAA score (10 per second). The transaction lock time is a lower
+ * bound of the current score: a low lock time only shortens the renewal.
+ */
+contract AccessPass(
+    pubkey treasury,
+    int priceStandard,
+    int priceLossless,
+    int priceHires,
+    int period,
+    pubkey initOwner,
+    int initTier,
+    int initExpires,
+) {
+    // Most of the deposit a close may spend on fees.
+    int constant MAX_CLOSE_FEE = 1000000;
+
+    pubkey owner = initOwner;
+    int tier = initTier;
+    int expires = initExpires;
+
+    function priceOf(int t): int {
+        int price = priceHires;
+        if (t == 1) {
+            price = priceStandard;
+        }
+        if (t == 2) {
+            price = priceLossless;
+        }
+        return price;
+    }
+
+    // outputs[0] pays the treasury, outputs[1] is the renewed pass.
+    entry renew(int newTier) {
+        require(newTier >= 1 && newTier <= 3);
+        require(tx.daa >= 0);
+        int now = OpTxLockTime();
+        int start = expires;
+        if (now > expires) {
+            start = now;
+        }
+
+        byte[36] treasuryScript = new ScriptPubKeyP2PK(treasury);
+        require(tx.outputs[0].scriptPubKey == byte[](treasuryScript));
+        require(tx.outputs[0].value >= priceOf(newTier));
+
+        require(tx.outputs[1].value >= tx.inputs[this.activeInputIndex].value);
+        validateOutputState(1, State { owner: owner, tier: newTier, expires: start + period });
+    }
+
+    // outputs[0] returns the deposit to the owner.
+    entry close() {
+        require(tx.daa >= expires);
+        byte[36] ownerScript = new ScriptPubKeyP2PK(owner);
+        require(tx.outputs[0].scriptPubKey == byte[](ownerScript));
+        require(tx.outputs[0].value >= tx.inputs[this.activeInputIndex].value - MAX_CLOSE_FEE);
+    }
+}

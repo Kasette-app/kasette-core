@@ -1,0 +1,69 @@
+pragma silverscript ^0.1.0;
+
+/*
+ * Kasette pass minter. Created once by Kasette; its covenant ID is
+ * KASETTE_PASS_ID. Consensus lets an output carry that ID only when an input
+ * carrying it authorizes the output, so a pass bearing the ID was minted
+ * here, against payment. No signature: anyone may mint, for any owner
+ * (a gift), by paying the treasury.
+ *
+ * Mint transaction (version 1):
+ *   outputs[0]  price of the tier to the treasury (P2PK)
+ *   outputs[1]  the minter again, same script, value kept      (ID)
+ *   outputs[2]  the new pass (pass_linked.sil template)        (ID)
+ */
+contract PassMinter(
+    pubkey treasury,
+    int priceStandard,
+    int priceLossless,
+    int priceHires,
+    int period,
+    byte[] passPrefix,
+    byte[] passSuffix,
+    byte[32] passTemplateHash,
+) {
+    // Same layout as the State of pass_linked.sil.
+    struct PassState {
+        pubkey owner;
+        int tier;
+        int expires;
+    }
+
+    function priceOf(int t): int {
+        int price = priceHires;
+        if (t == 1) {
+            price = priceStandard;
+        }
+        if (t == 2) {
+            price = priceLossless;
+        }
+        return price;
+    }
+
+    entry mint(pubkey newOwner, int newTier) {
+        require(newTier >= 1 && newTier <= 3);
+        byte[32] id = OpInputCovenantId(this.activeInputIndex);
+        require(OpCovInputCount(id) == 1);
+        require(OpCovOutputCount(id) == 2);
+        require(OpCovOutputIdx(id, 0) == 1);
+        require(OpCovOutputIdx(id, 1) == 2);
+
+        byte[36] treasuryScript = new ScriptPubKeyP2PK(treasury);
+        require(tx.outputs[0].scriptPubKey == byte[](treasuryScript));
+        require(tx.outputs[0].value >= priceOf(newTier));
+
+        require(tx.outputs[1].scriptPubKey == tx.inputs[this.activeInputIndex].scriptPubKey);
+        require(tx.outputs[1].value >= tx.inputs[this.activeInputIndex].value);
+
+        // The pass starts now (the lock time, a lower bound of the DAA score).
+        require(tx.daa >= 0);
+        int now = OpTxLockTime();
+        validateOutputStateWithTemplate(
+            2,
+            PassState { owner: newOwner, tier: newTier, expires: now + period },
+            passPrefix,
+            passSuffix,
+            passTemplateHash
+        );
+    }
+}
