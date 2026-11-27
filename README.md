@@ -74,7 +74,9 @@ Please read [SECURITY.md](SECURITY.md). Do not open a public issue for a securit
 
 ## License
 
-GNU Affero General Public License v3.0, see [LICENSE](LICENSE).
+GNU Affero General Public License v3.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+The licence covers **the files published in this repository**. The rest of the Kasette application (pages, components, styles, build, node package) is not part of it and is not covered by this grant. The Kasette name, logo and visual identity are not licensed under the AGPL.
 
 ---
 
@@ -92,6 +94,6 @@ Il est fait pour être **lu et audité**, pas construit : le manifeste de build 
 
 **Contribuer** : le code de ce dépôt est généré ; une pull request qui le modifie serait écrasée à la prochaine synchronisation. Ouvrez une issue : la correction se fait dans le dépôt privé, puis arrive ici. Les corrections de documentation (ce README, `SECURITY.md`, `docs/`) sont bienvenues en pull request. Jamais de secret, de clé privée, de phrase de récupération ni de donnée personnelle dans une issue ou une PR. Pour une faille, utilisez l'advisory privé, pas une issue publique.
 
-**Licence** : GNU Affero General Public License v3.0, voir [LICENSE](LICENSE).
+**Licence** : GNU Affero General Public License v3.0, voir [LICENSE](LICENSE) et [NOTICE](NOTICE). La licence couvre **les fichiers publiés dans ce dépôt** ; le reste de l'application (pages, composants, styles, build, paquet nœud) n'en fait pas partie et n'est pas couvert. Le nom, le logo et l'identité visuelle de Kasette ne sont pas sous AGPL.
 
 Pour signaler une faille, lisez [SECURITY.md](SECURITY.md).
