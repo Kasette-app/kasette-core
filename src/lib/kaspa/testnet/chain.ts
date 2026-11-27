@@ -14,6 +14,7 @@
  */
 import { CONFIRMATIONS_REQUIRED, DAY_MS, SUBSCRIPTION_DAYS, TESTNET_API_URL, TIERS } from "@/config/constants";
 import { type AccessPassState, KaspaError, type KaspaAddress, type Tier, type TxReceipt, sompiToKas } from "../types";
+import { tr } from "@/lib/i18n";
 
 const PAYLOAD_PREFIX = "kasette:1:";
 /** Payload of a covenant mint or renewal (./pass.ts): `kasette:2:<ACTION>:<TIER>:<expires>`. */
@@ -25,11 +26,11 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   try {
     res = await fetch(`${TESTNET_API_URL}${path}`, init);
   } catch {
-    throw new KaspaError("NETWORK", "API du testnet injoignable.");
+    throw new KaspaError("NETWORK", tr("err.networkApiUnreachable"));
   }
   if (!res.ok) {
     const detail = (await res.text().catch(() => "")).slice(0, 200);
-    throw new KaspaError("NETWORK", `API du testnet : erreur ${res.status}.${detail ? ` ${detail}` : ""}`);
+    throw new KaspaError("NETWORK", tr("err.networkApiError", { a: res.status, b: detail ? ` ${detail}` : "" }));
   }
   return (await res.json()) as T;
 }
@@ -159,11 +160,16 @@ function toReceipt(tx: ApiTx, owner: KaspaAddress, payTo: KaspaAddress, tip: num
  */
 const PAGE = 500;
 const MAX_PAGES = 20;
-export async function fullTransactions<T = ApiTx>(address: KaspaAddress): Promise<T[]> {
-  const base = `/addresses/${encodeURIComponent(address)}/full-transactions?limit=${PAGE}&resolve_previous_outpoints=light`;
+export async function fullTransactions<T = ApiTx>(
+  address: KaspaAddress,
+  /** Only these fields (the API sends less, much faster); `ttlMs`: how long a read is reused. */
+  opts: { fields?: string[]; ttlMs?: number } = {},
+): Promise<T[]> {
+  const fields = opts.fields?.length ? `&fields=${opts.fields.join(",")}` : "";
+  const base = `/addresses/${encodeURIComponent(address)}/full-transactions?limit=${PAGE}&resolve_previous_outpoints=light${fields}`;
   const all: T[] = [];
   for (let page = 0; page < MAX_PAGES; page++) {
-    const batch = await cached<T[]>(`${base}&offset=${page * PAGE}`);
+    const batch = await cached<T[]>(`${base}&offset=${page * PAGE}`, opts.ttlMs);
     all.push(...batch);
     if (batch.length < PAGE) break;
   }

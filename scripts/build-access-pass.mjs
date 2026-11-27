@@ -1,6 +1,6 @@
 /**
  * Compiles covenants/access_pass.sil with silverc into the template the site
- * fills in (src/lib/kaspa/testnet/access-pass-template.json). The treasury
+ * fills in (src/lib/kaspa/testnet/access-pass-template-v4.json). The treasury
  * key is a placeholder replaced in the browser by the key of
  * NEXT_PUBLIC_KASETTE_PAY_ADDRESS; the state (owner, tier, expires) is spliced
  * between prefix and suffix. Prices must match TIERS (src/config/constants.ts).
@@ -52,5 +52,5 @@ const template = {
   treasuryPlaceholder: TREASURY_PLACEHOLDER,
   dispatch: Object.fromEntries(Object.entries(contract.entries).map(([name, e]) => [name, e.dispatch_tag])),
 };
-writeFileSync("src/lib/kaspa/testnet/access-pass-template.json", JSON.stringify(template, null, 2) + "\n");
+writeFileSync("src/lib/kaspa/testnet/access-pass-template-v4.json", JSON.stringify(template, null, 2) + "\n");
 console.log(`template: ${(prefix.length + suffix.length) / 2 + len} bytes`);

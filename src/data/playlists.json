@@ -1,0 +1,177 @@
+[
+  {
+    "id": "pl-signal-bruit",
+    "title": "Signal / Noise",
+    "description": "The best of the free catalogue: hip-hop, rock, jazz, electro, folk and piano.",
+    "l10n": {
+      "fr": {
+        "title": "Signal / Bruit",
+        "description": "Le meilleur du catalogue libre : hip-hop, rock, jazz, électro, folk et piano."
+      }
+    },
+    "curator": "Kasette",
+    "featured": true,
+    "cover": {
+      "hue": 160,
+      "pattern": "grid"
+    },
+    "trackIds": [
+      "tr-ketsa-happy-soul",
+      "tr-km-digital-lemonade",
+      "tr-mrsmith-full-stop",
+      "tr-lopkerjo-maybe-today-blues",
+      "tr-zahir-jadugar",
+      "tr-ss-coldspace",
+      "tr-orchestraman-synth-pop",
+      "tr-km-wallpaper",
+      "tr-marklingard-nescio",
+      "tr-loboloco-valley-of-miracles",
+      "tr-soularflair-everything-wasted"
+    ]
+  },
+  {
+    "id": "pl-deep-mempool",
+    "title": "Slow Night",
+    "description": "Dark, slow pads to wind down.",
+    "l10n": {
+      "fr": {
+        "title": "Nuit lente",
+        "description": "Nappes sombres et lentes, pour ralentir."
+      }
+    },
+    "curator": "Kasette",
+    "featured": true,
+    "cover": {
+      "hue": 215,
+      "pattern": "noise"
+    },
+    "trackIds": [
+      "tr-km-dark-fog",
+      "tr-km-darkling",
+      "tr-ss-mellowblind",
+      "tr-km-deep-haze",
+      "tr-km-ether-vox"
+    ]
+  },
+  {
+    "id": "pl-ten-bps",
+    "title": "Energy",
+    "description": "Tracks that keep moving: electro, pulses, neon.",
+    "l10n": {
+      "fr": {
+        "title": "Énergie",
+        "description": "Les morceaux qui avancent : électro, pulsations, néons."
+      }
+    },
+    "curator": "Kasette",
+    "featured": true,
+    "cover": {
+      "hue": 325,
+      "pattern": "grid"
+    },
+    "trackIds": [
+      "tr-km-voltaic",
+      "tr-km-digital-lemonade",
+      "tr-ss-tempersun",
+      "tr-km-floating-cities",
+      "tr-ss-shadowmerge",
+      "tr-marklingard-nescio",
+      "tr-orchestraman-synth-pop",
+      "tr-mrsmith-full-stop"
+    ]
+  },
+  {
+    "id": "pl-code-coffee",
+    "title": "Focus",
+    "description": "Lo-fi, ambient and electronica to stay focused.",
+    "l10n": {
+      "fr": {
+        "title": "Pour travailler",
+        "description": "Lo-fi, ambient et électronica pour rester concentré."
+      }
+    },
+    "curator": "Kasette",
+    "featured": true,
+    "cover": {
+      "hue": 25,
+      "pattern": "orbit"
+    },
+    "trackIds": [
+      "tr-km-ether-vox",
+      "tr-holizna-italian-opera",
+      "tr-ss-winterhead",
+      "tr-km-ice-flow",
+      "tr-ss-mellowblind",
+      "tr-km-deep-haze",
+      "tr-ss-coldspace"
+    ]
+  },
+  {
+    "id": "pl-after-midnight",
+    "title": "After Midnight",
+    "description": "Jazz, blues and soul for late evenings.",
+    "l10n": {
+      "fr": {
+        "title": "Après minuit",
+        "description": "Jazz, blues et soul pour les fins de soirée."
+      }
+    },
+    "curator": "Kasette",
+    "featured": true,
+    "cover": {
+      "hue": 245,
+      "pattern": "bars"
+    },
+    "trackIds": [
+      "tr-alexmorgan-hard-bop",
+      "tr-lopkerjo-maybe-today-blues",
+      "tr-legacyalli-kalamazoozin",
+      "tr-km-wallpaper"
+    ]
+  },
+  {
+    "id": "pl-boom-bap",
+    "title": "Boom bap",
+    "description": "Hip-hop and lo-fi beats, heads nodding.",
+    "l10n": {
+      "fr": {
+        "title": "Boom bap",
+        "description": "Beats hip-hop et lo-fi, la tête qui hoche."
+      }
+    },
+    "curator": "Kasette",
+    "featured": true,
+    "cover": {
+      "hue": 280,
+      "pattern": "rings"
+    },
+    "trackIds": [
+      "tr-ketsa-happy-soul",
+      "tr-holizna-italian-opera",
+      "tr-legacyalli-kalamazoozin"
+    ]
+  },
+  {
+    "id": "pl-cordes-piano",
+    "title": "Strings & Piano",
+    "description": "Acoustic guitar, solo piano, orchestra and travels.",
+    "l10n": {
+      "fr": {
+        "title": "Cordes & piano",
+        "description": "Guitare acoustique, piano seul, orchestre et voyages."
+      }
+    },
+    "curator": "Kasette",
+    "featured": true,
+    "cover": {
+      "hue": 40,
+      "pattern": "wave"
+    },
+    "trackIds": [
+      "tr-soularflair-everything-wasted",
+      "tr-loboloco-valley-of-miracles",
+      "tr-pamelayuen-quiet-years",
+      "tr-zahir-jadugar"
+    ]
+  }
+]

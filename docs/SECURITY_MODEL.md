@@ -1,7 +1,7 @@
 # Security model
 
 Status: **early, live on mainnet**. Nothing here has been independently audited. This page says what the
-code does today, not what we plan. Last reviewed: 2026-11-16.
+code does today, not what we plan. Last reviewed: 2026-11-27.
 
 ## Short version
 
@@ -10,7 +10,7 @@ code does today, not what we plan. Last reviewed: 2026-11-16.
   or private keys.
 - The published site (kasette.app) runs on **Kaspa mainnet**: transactions use
   real KAS and cannot be reversed. Paid subscriptions are announced as
-  "coming soon" on the site.
+  "under construction" on the site: everything available today is free.
 - There is **no Kasette token, no airdrop, no yield**. KCC-20 is **not
   available yet**: the AccessPass is a covenant output, not a KCC-20 token.
   K7 badges are a game: no monetary value, not tokens, not for sale.
@@ -19,18 +19,19 @@ code does today, not what we plan. Last reviewed: 2026-11-16.
 ## Modes
 
 The mode is chosen at build time by `NEXT_PUBLIC_KASPA_MODE` and
-`NEXT_PUBLIC_KASPA_NETWORK` (`src/lib/kaspa/index.ts`, `scripts/mainnet.mjs`).
-The published build writes its network to `/network.txt`.
+`NEXT_PUBLIC_KASPA_NETWORK` (`src/lib/kaspa/index.ts`). The published build
+writes its network to `/network.txt`.
 
 | Mode | Wallet | Payments | Chain | Used by |
 | --- | --- | --- | --- | --- |
 | `mock` | simulated, in `localStorage` | simulated | none | local development (default) |
-| `testnet` | Kastle or Kasette wallet | test KAS, no value | testnet-10 | testing (`.env.production`) |
-| `onchain` + `mainnet` | Kastle or Kasette wallet | real KAS | mainnet | **kasette.app** (`.env.mainnet`) |
+| `testnet` | Kastle or Kasette wallet | test KAS, no value | testnet-10 | test builds |
+| `onchain` + `mainnet` | Kastle or Kasette wallet | real KAS | mainnet | **kasette.app** |
 
-`scripts/mainnet.mjs` refuses to build unless the network is mainnet and the
-treasury is a `kaspa:` address. Some modules still throw `NOT_IMPLEMENTED`
-(grants, refunds, requests, reviews, statements).
+The mainnet build refuses to run unless the network is mainnet and the treasury
+is a `kaspa:` address (that build script is not part of this extract). Some
+modules still throw `NOT_IMPLEMENTED` (grants, refunds, requests, reviews,
+statements).
 
 ## Who holds which key
 
@@ -39,15 +40,15 @@ treasury is a `kaspa:` address. Some modules still throw `NOT_IMPLEMENTED`
 | Kastle wallet key | the Kastle extension | only the user; the site asks Kastle to sign |
 | Kasette wallet recovery words (BIP39, 12 words, optional passphrase) | the user's browser, `localStorage`, encrypted with the user's code (PBKDF2 → AES-GCM) | only the user. Once unlocked, the key stays in `sessionStorage` for that tab |
 | Optional passkey backup of the Kasette wallet | an encrypted copy on the Kasette nodes, under an id derived from the user's Google/Apple passkey | nobody but the user's device with that passkey can open it |
-| Legacy session key (`sessionWallet.ts`, no longer offered) | `localStorage`, holds a tiny balance | only the user; withdrawable to their Kastle address |
+| Legacy session key (`sessionWallet.ts`, not created for new accounts) | `localStorage`, holds a tiny balance | only the user; still signs for keys created before, withdrawable to their Kastle address |
 | Track encryption keys | created in the artist's browser; split with Shamir secret sharing across the Kasette nodes (any 3 of 4 parts rebuild a key) | each node sees only its own part |
 | Node storage secret (`KASETTE_GATEWAY_SECRET` or `gateway/data/secret`) | the node operator's machine | the operator; it encrypts the stored key parts at rest (AES-256-GCM) |
 | Sia / renterd password, publishing tokens | environment variables on the operator's machine, git-ignored files | the operator |
 | Treasury address (`NEXT_PUBLIC_KASETTE_PAY_ADDRESS`) | public, in the build | everyone: it is an address, not a key |
 
 Everything prefixed `NEXT_PUBLIC_` is shipped in the static site, so it must
-never hold a secret. The committed `.env.production` and `.env.mainnet` contain
-only public addresses and node URLs.
+never hold a secret. The production environment files contain only public
+addresses and node URLs; they are not part of this extract.
 
 ## What the site and the nodes never see
 
@@ -97,10 +98,15 @@ covenant nor SilverScript has been independently audited.
 
 ## Supply chain
 
-- The Kaspa SDK (rusty-kaspa WASM, ISC licence) is vendored in
-  `public/vendor/kaspa/` with its licence.
-- Runtime npm dependencies are kept few (see `package.json`). CI runs lint,
-  typecheck, tests, `npm audit` and a secret scan on every push.
+- In the site build, the Kaspa SDK (rusty-kaspa WASM, ISC licence) is vendored
+  with its licence under `public/vendor/kaspa/`, which is not part of this
+  extract.
+- The app's runtime dependencies are pinned in `package.json`; its CI runs lint,
+  typecheck, tests, `npm audit` and a secret scan on every push in the private
+  repository. This extract has no build manifest by design: it is meant to be
+  read and audited, not built.
+- The ready-made node package (installers, Docker image, deploy files) is
+  distributed separately and is not part of this repository.
 
 ## Reporting
 

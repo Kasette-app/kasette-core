@@ -11,6 +11,7 @@
  * user's hands: Kasette does not store it anywhere.
  */
 import type { MessageKeys } from "./crypto";
+import { tr } from "@/lib/i18n";
 
 export type BackupContent = {
   owner: string;
@@ -57,13 +58,13 @@ export async function openBackup(text: string, password: string): Promise<Backup
   try {
     file = JSON.parse(text) as BackupFile;
   } catch {
-    throw new BackupError("Ce fichier n'est pas une sauvegarde Kasette.");
+    throw new BackupError(tr("err.thisFileIsnT2"));
   }
-  if (file.kasette !== "backup" || file.v !== 1) throw new BackupError("Ce fichier n'est pas une sauvegarde Kasette.");
+  if (file.kasette !== "backup" || file.v !== 1) throw new BackupError(tr("err.thisFileIsnT2"));
   try {
     const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(file.iv) }, await keyFrom(password, unb64(file.salt)), unb64(file.c));
     return JSON.parse(new TextDecoder().decode(plain)) as BackupContent;
   } catch {
-    throw new BackupError("Mot de passe incorrect.");
+    throw new BackupError(tr("err.wrongPassword"));
   }
 }

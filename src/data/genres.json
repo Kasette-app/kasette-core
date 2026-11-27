@@ -1,0 +1,62 @@
+[
+  {
+    "id": "techno",
+    "label": "Techno"
+  },
+  {
+    "id": "synthwave",
+    "label": "Synthwave"
+  },
+  {
+    "id": "ambient",
+    "label": "Ambient"
+  },
+  {
+    "id": "glitch",
+    "label": "Glitch"
+  },
+  {
+    "id": "dub",
+    "label": "Dub"
+  },
+  {
+    "id": "rock",
+    "label": "Rock"
+  },
+  {
+    "id": "hip-hop",
+    "label": "Hip-hop"
+  },
+  {
+    "id": "jazz",
+    "label": "Jazz"
+  },
+  {
+    "id": "blues",
+    "label": "Blues"
+  },
+  {
+    "id": "folk",
+    "label": "Folk"
+  },
+  {
+    "id": "classical",
+    "label": "Classique"
+  },
+  {
+    "id": "soul",
+    "label": "Soul / R&B"
+  },
+  {
+    "id": "pop",
+    "label": "Pop"
+  },
+  {
+    "id": "world",
+    "label": "Musiques du monde"
+  },
+  {
+    "id": "electro",
+    "label": "Électro"
+  }
+]

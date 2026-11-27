@@ -10,6 +10,7 @@ import { DAY_MS } from "@/config/constants";
 import { fullTransactions } from "./chain";
 import { postPayload } from "./comments";
 import { listReleases } from "./releases";
+import { tr } from "@/lib/i18n";
 
 const PREFIX = "kasette:news:1:";
 /** Head start of Hi-Fi subscribers and above. */
@@ -37,7 +38,7 @@ function text(hex: string | null | undefined): string | null {
 /** An artist writes to their fans (Kastle, or the built-in wallet, signs). */
 export function postNews(message: string, name: string, about?: string): Promise<string> {
   const x = message.trim().slice(0, 500);
-  if (!x) throw new Error("Écris d'abord ton message.");
+  if (!x) throw new Error(tr("err.writeYourMessageFirst"));
   const a = about?.trim().slice(0, 80);
   return postPayload(PREFIX + JSON.stringify({ x, n: name.trim().slice(0, 60), ...(a && { a }) }));
 }
@@ -58,7 +59,7 @@ export async function listNews(): Promise<ArtistNews[]> {
             {
               txId: tx.transaction_id,
               artist,
-              name: j.n || "Un artiste",
+              name: j.n || tr("err.anArtist"),
               text: j.x.slice(0, 500),
               ...(typeof j.a === "string" && j.a && { about: j.a.slice(0, 80) }),
               at: tx.accepting_block_time ?? tx.block_time ?? 0,

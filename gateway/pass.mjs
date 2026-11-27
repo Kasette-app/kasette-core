@@ -17,7 +17,7 @@ const DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "src", "lib", "k
 const load = (name) => JSON.parse(readFileSync(join(DIR, name), "utf8"));
 /** Script versions, newest first (see covenant.ts). */
 export const TEMPLATES = {
-  4: load("access-pass-template.json"),
+  4: load("access-pass-template-v4.json"),
   3: load("access-pass-template-v3.json"),
   2: load("access-pass-template-v2.json"),
   1: load("access-pass-template-v1.json"),

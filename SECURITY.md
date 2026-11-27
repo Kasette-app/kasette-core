@@ -13,7 +13,9 @@ Please **do not open a public issue** for a security problem.
 
 - Preferred: a private report on GitHub
   (https://github.com/Kasette-app/kasette-core/security/advisories/new).
-- Or email: **Kasette.app@proton.me** (subject: "Security")
+- Or email: **Kasette.app@proton.me** (subject: "Security").
+  The same address is published in
+  [`/.well-known/security.txt`](https://kasette.app/.well-known/security.txt).
 - Include: what you found, how to reproduce it, the commit or URL you tested,
   and what an attacker could do with it.
 - You can write in English or French.
@@ -23,7 +25,11 @@ What to expect:
 - an acknowledgement within **3 days**;
 - a first assessment within **10 days**;
 - a fix or a mitigation plan as soon as we can; we will tell you when it ships;
-- credit in the release notes if you want it (or anonymity if you prefer).
+- credit in the note that announces the fix if you want it (or anonymity if you prefer).
+
+This repository is a **snapshot** synced from the private repository (the date
+is in the [README](README.md)). When you report, quote the snapshot date or the
+commit you tested, so we can tell whether the issue is already fixed upstream.
 
 We ask you to give us a reasonable time to fix the issue before disclosing it
 publicly (we suggest 90 days, less if it is already exploited).
@@ -32,10 +38,15 @@ publicly (we suggest 90 days, less if it is already exploited).
 
 In scope:
 
-- this repository: the web app (`src/`), the key gateway (`gateway/`), the node
-  package (`node/`, `deploy/`) and the AccessPass covenant (`covenants/`);
-- the site published at https://kasette.app and the Kasette nodes listed in
-  `.env.production`.
+- **this repository**, i.e. the published extract: the key gateway (`gateway/`),
+  the Kaspa and security libraries (`src/lib/`, `src/config/constants.ts`,
+  `src/types/`) and the AccessPass covenant (`covenants/`);
+- the site published at https://kasette.app and the Kasette nodes it lists.
+
+The ready-made **node package** (installers, Docker image, `node/`, `deploy/`)
+is distributed separately to hosts and is **not** part of this repository.
+Issues in it are still welcome through the same channels: tell us the package
+version shown by the installer, or the node name.
 
 Especially interesting: anything that could expose a user's recovery words or
 private key, let someone obtain a track key without an active pass, forge a

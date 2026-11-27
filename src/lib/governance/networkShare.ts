@@ -5,16 +5,18 @@
  * validators with an active pass adopt a split until another one reaches k.
  */
 import type { Council } from "./quorum";
+import { tr } from "@/lib/i18n";
 
 export const SHARE_ROLES = ["validators", "treasury", "hosts", "curators"] as const;
 export type ShareRole = (typeof SHARE_ROLES)[number];
 export type ShareSplit = Record<ShareRole, number>;
 
+// Getters: each label is read in the language shown at render time.
 export const SHARE_LABELS: Record<ShareRole, string> = {
-  validators: "Comité d'écoute",
-  treasury: "Caisse commune",
-  hosts: "Hébergeurs (nœuds)",
-  curators: "Curateurs et modérateurs",
+  get validators() { return tr("share.validators"); },
+  get treasury() { return tr("share.treasury"); },
+  get hosts() { return tr("share.hosts"); },
+  get curators() { return tr("share.curators"); },
 };
 
 export type SplitVote = { split: ShareSplit; voter: string; txId: string; at: number };

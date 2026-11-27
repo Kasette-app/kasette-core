@@ -14,6 +14,7 @@ import { KaspaError } from "../types";
 import { clearApiCache, fullTransactions } from "./chain";
 import { kastleSendError, requireKastle } from "./kastle";
 import { isAddress } from "../address";
+import { tr } from "@/lib/i18n";
 
 /** Where requests are sent (a public address, not a secret); defaults to the payment address. */
 export const REQUEST_ADDRESS: string = process.env.NEXT_PUBLIC_KASETTE_REQUEST_ADDRESS || SUBSCRIPTION_COVENANT_ADDRESS;
@@ -84,7 +85,7 @@ export async function listRequests(): Promise<ArtistRequest[]> {
 /** Sends a poke (`on`) or a withdrawal for `name`; Kastle asks the listener to approve. Returns the transaction id. */
 export async function sendRequest(name: string, handle: string | undefined, on: boolean): Promise<string> {
   if (!isAddress(REQUEST_ADDRESS)) {
-    throw new KaspaError("NOT_IMPLEMENTED", "Adresse des demandes non configurée (NEXT_PUBLIC_KASETTE_REQUEST_ADDRESS).");
+    throw new KaspaError("NOT_IMPLEMENTED", tr("err.requestsAddressNotConfigured"));
   }
   const payload = toHex(`${PREFIX}${on ? "P" : "U"}:${handle ?? ""}:${name.trim().slice(0, 80)}`);
   try {

@@ -8,6 +8,7 @@
  */
 import { kaspa } from "@/lib/kaspa";
 import { listNodes } from "@/lib/kaspa/testnet/nodes";
+import { tr } from "@/lib/i18n";
 
 export type NodeInfo = { url: string; name: string; source: "registre" | "intégré"; operator?: string; sia?: string };
 export type NodeStatus = NodeInfo & { up: boolean; ms?: number; hosting?: boolean; /** The node names another wallet than the one that announced it: not used. */ notTheirs?: boolean };
@@ -17,7 +18,7 @@ export const BUILT_IN: NodeInfo[] = (process.env.NEXT_PUBLIC_KASETTE_GATEWAY_URL
   .split(",")
   .map((u) => u.trim().replace(/\/+$/, ""))
   .filter(Boolean)
-  .map((url, i) => ({ url, name: i === 0 ? "Nœud intégré" : `Nœud de secours ${i}`, source: "intégré" as const }));
+  .map((url, i) => ({ url, name: i === 0 ? tr("err.builtInNode") : tr("err.backupNode", { a: i }), source: "intégré" as const }));
 
 /** Public address of the Sia storage of the built-in node, as written in older links. */
 export const BUILT_IN_SIA = process.env.NEXT_PUBLIC_KASETTE_SIA_PUBLIC_URL || "http://127.0.0.1:8080";
@@ -106,7 +107,7 @@ export function setAside(url: string) {
  * another hosting node that copied it serves it. Other links are kept.
  */
 export function mediaUrl(url: string): string {
-  const out = pickMedia(url);
+  const out = pickMedia(legacyLink(url));
   const node = [...siaOf.keys()].find((n) => out.startsWith(`${n}/media/`));
   if (node) lastMediaNode = node;
   return out;
@@ -115,6 +116,21 @@ export function mediaUrl(url: string): string {
 /** The node that served the latest media link (credited for listening, see receipts.ts). */
 let lastMediaNode: string | null = null;
 export const servingNode = () => lastMediaNode;
+
+/**
+ * Until 18 Nov. 2026 the nodes signed their file links with a name that was
+ * never created (noeudN.kasette.app). Releases keep those links on chain: they
+ * are read through the node's real address.
+ */
+const LEGACY_FILES: Record<string, string> = {
+  "https://noeud3.kasette.app/files/": "https://b3gl56um0hcvn5f91q7kn7noco.ingress.jjozzietech.com.au/files/",
+  "https://noeud4.kasette.app/files/": "https://s7814u7edtef17j1dagn3n376g.ingress.zencloud.eu/files/",
+  "https://noeud5.kasette.app/files/": "https://uv7tf5ljd5cd3afr7r5tqvdh28.ingress.zencloud.eu/files/",
+};
+function legacyLink(url: string): string {
+  for (const [from, to] of Object.entries(LEGACY_FILES)) if (url.startsWith(from)) return to + url.slice(from.length);
+  return url;
+}
 
 function pickMedia(url: string): string {
   for (const [node, sia] of siaOf) {

@@ -5,9 +5,10 @@
  * by the user's built-in wallet, so there is no Kastle prompt per track.
  */
 import { kastleSendError, requireKastle } from "@/lib/kaspa/testnet/kastle";
-import { signWithSession } from "@/lib/kaspa/testnet/sessionWallet";
+import { NO_SESSION_WALLET, signWithSession } from "@/lib/kaspa/testnet/sessionWallet";
 import { combine, isShare, newGeneration, split } from "@/lib/crypto/shamir";
 import { candidates, nodeStatuses, setAside } from "./nodes";
+import { tr } from "@/lib/i18n";
 
 /** Nodes a release's key parts are spread over. */
 const MAX_KEY_NODES = 7;
@@ -27,12 +28,109 @@ async function postTo<T>(node: string, path: string, body: object): Promise<T> {
     res = await fetch(`${node}${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   } catch {
     setAside(node);
-    throw Object.assign(new Error("Nœud Kasette injoignable."), { down: true });
+    throw Object.assign(new Error(tr("err.kasetteNodeUnreachable")), { down: true });
   }
   const j = (await res.json().catch(() => ({}))) as T & { error?: string };
   if (res.status >= 500) setAside(node);
-  if (!res.ok) throw Object.assign(new Error(j.error ?? `Nœud Kasette : erreur ${res.status}`), { status: res.status, down: res.status >= 500 });
+  if (!res.ok) throw Object.assign(new Error(j.error ?? tr("err.kasetteNodeError", { a: res.status })), { status: res.status, down: res.status >= 500 });
   return j;
+}
+
+export type PitchStatus = "received" | "listening" | "selected" | "rejected";
+export type MyPitch = { id: string; releaseId: string; text: string; at: number; status: PitchStatus };
+
+/** The artist's own pitches, read back from the first node that answers. */
+export async function myPitches(): Promise<MyPitch[]> {
+  const message = `kasette:pitch-mine:1:${Date.now()}`;
+  const { publicKey, signature } = await signWithSession(message).catch((e) => {
+    throw kastleSendError(e);
+  });
+  for (const node of await candidates()) {
+    try {
+      const r = await postTo<{ pitches: MyPitch[] }>(node, "/pitch/mine", { message, signature, publicKey });
+      return r.pitches;
+    } catch {
+      /* try the next node */
+    }
+  }
+  return [];
+}
+
+export type CommitteePitch = { id: string; releaseId: string; text: string; at: number };
+export type PitchVote = "listening" | "selected" | "rejected";
+export type PitchVoteAggregate = { pitchId: string; listening: number; selected: number; rejected: number; total: number };
+
+/** Is the connected account a member of the listening committee? */
+export async function committeeMember(): Promise<boolean> {
+  const message = `kasette:committee-mine:1:${Date.now()}`;
+  const { publicKey, signature } = await signWithSession(message).catch((e) => {
+    throw kastleSendError(e);
+  });
+  for (const node of await candidates()) {
+    try {
+      const r = await postTo<{ member: boolean }>(node, "/pitch/committee/mine", { message, signature, publicKey });
+      return r.member;
+    } catch {
+      /* next node */
+    }
+  }
+  return false;
+}
+
+/** Open pitches (committee members only). */
+export async function committeePitches(): Promise<CommitteePitch[]> {
+  const message = `kasette:pitch-open:1:${Date.now()}`;
+  const { publicKey, signature } = await signWithSession(message).catch((e) => {
+    throw kastleSendError(e);
+  });
+  for (const node of await candidates()) {
+    try {
+      const r = await postTo<{ pitches: CommitteePitch[] }>(node, "/pitch/open", { message, signature, publicKey });
+      return r.pitches;
+    } catch {
+      /* next node */
+    }
+  }
+  return [];
+}
+
+/** Public aggregates: counts only, never who voted. */
+export async function pitchVotes(): Promise<PitchVoteAggregate[]> {
+  for (const node of await candidates()) {
+    try {
+      const r = await fetch(`${node}/pitch/votes`).then((x) => x.json());
+      if (Array.isArray(r?.votes)) return r.votes as PitchVoteAggregate[];
+    } catch {
+      /* next node */
+    }
+  }
+  return [];
+}
+
+/** Signs and sends one committee vote. */
+export async function votePitch(pitchId: string, vote: PitchVote): Promise<void> {
+  const message = `kasette:pitch-vote:1:${pitchId}:${vote}:${Date.now()}`;
+  const { publicKey, signature } = await signWithSession(message).catch((e) => {
+    throw kastleSendError(e);
+  });
+  const results = await Promise.allSettled((await candidates()).map((node) => postTo(node, "/pitch/vote", { pitchId, vote, message, signature, publicKey })));
+  if (!results.some((r) => r.status === "fulfilled")) throw new Error(tr("err.voteNotRecordedThe"));
+}
+
+/**
+ * Artist side: submits an editorial pitch (the Friday cassette, playlists).
+ * Signed once by either wallet; the first node that accepts keeps it, and the
+ * others follow, so one unavailable node does not lose the application.
+ */
+export async function submitPitch(release: string, text: string): Promise<void> {
+  const digest = await sha256Hex(text);
+  const message = `kasette:pitch:1:${release}:${digest}:${Date.now()}`;
+  const { publicKey, signature } = await signWithSession(message).catch((e) => {
+    throw kastleSendError(e);
+  });
+  const nodes = await candidates();
+  const results = await Promise.allSettled(nodes.map((node) => postTo(node, "/pitch", { releaseId: release, text, message, signature, publicKey })));
+  if (!results.some((r) => r.status === "fulfilled")) throw new Error(tr("err.couldnTSendThe"));
 }
 
 /**
@@ -54,7 +152,7 @@ export async function depositKeys(release: string, keys: Record<number, string>,
   // From 3 nodes, each one gets only a part of each key (phase 16, step 5).
   const k = nodes.length >= 3 ? Math.floor(nodes.length / 2) + 1 : 0;
   if (opts.requireSplit && k === 0) {
-    throw new Error(`Il faut au moins 3 nœuds joignables pour découper les clés : ${nodes.length} répond${nodes.length > 1 ? "ent" : ""} aujourd'hui.`);
+    throw new Error(tr("err.atLeast3Reachable", { a: nodes.length, b: nodes.length > 1 ? "ent" : "" }));
   }
   // One generation for the whole deposit: a retry replaces the previous parts
   // instead of leaving two splits of the same key to be mixed at listening time.
@@ -81,8 +179,8 @@ export async function depositKeys(release: string, keys: Record<number, string>,
   const failed = results.find((r): r is PromiseRejectedResult => r.status === "rejected");
   // Enough nodes must keep their part for the key to be found again.
   if (kept < need) {
-    const why = failed?.reason instanceof Error ? ` ${failed.reason.message}` : " Réessaie dans un instant.";
-    throw new Error(`Clés déposées sur ${kept} nœud${kept > 1 ? "s" : ""} sur ${need} nécessaires.${why}`);
+    const why = failed?.reason instanceof Error ? ` ${failed.reason.message}` : tr("err.tryAgainInA");
+    throw new Error(tr("err.keysHandedToNode", { a: kept, b: kept > 1 ? "s" : "", c: need, d: why }));
   }
   // How the keys are spread now: the studio remembers it, and re-splits when
   // the set of reachable nodes has changed since (a node joined or left).
@@ -111,7 +209,7 @@ export async function eraseRelease(release: string): Promise<{ files: number }> 
       files += r.value.files ?? 0;
     }
   }
-  if (answered === 0) throw new Error("Aucun nœud Kasette n'a pu retirer cette sortie.");
+  if (answered === 0) throw new Error(tr("err.noKasetteNodeCould"));
   return { files };
 }
 
@@ -135,7 +233,7 @@ export async function replicateRelease(release: string): Promise<{ nodes: number
       files += r.value.files ?? 0;
     }
   }
-  if (ok === 0) throw new Error("Aucun nœud n'a pu récupérer cette sortie.");
+  if (ok === 0) throw new Error(tr("err.noNodeCouldFetch"));
   return { nodes: ok, files };
 }
 
@@ -185,7 +283,8 @@ export async function signUploads(files: (Blob | Uint8Array)[]): Promise<UploadP
 }
 
 /** What kind of file it is, from its first bytes (the gateway checks it again). */
-async function kindOf(file: Blob): Promise<"kste" | "mp3" | "mp4" | "jpg" | "png" | "webp"> {
+async function kindOf(file: Blob): Promise<"kste" | "mp3" | "mp4" | "jpg" | "png" | "webp" | "txt"> {
+  if (file.type.startsWith("text/")) return "txt";
   const b = new Uint8Array(await file.slice(0, 12).arrayBuffer());
   const text = (from: number, to: number) => String.fromCharCode(...b.slice(from, to));
   if (text(0, 4) === "KSTE") return "kste";
@@ -193,6 +292,8 @@ async function kindOf(file: Blob): Promise<"kste" | "mp3" | "mp4" | "jpg" | "png
   if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "jpg";
   if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return "png";
   if (text(0, 4) === "RIFF" && text(8, 12) === "WEBP") return "webp";
+  // Plain UTF-8 lyrics: printable bytes only (newlines/tabs allowed), never a NUL.
+  if (b.length && b.every((x) => x === 9 || x === 10 || x === 13 || (x >= 32 && x < 127) || x >= 0xc2)) return "txt";
   return "mp3";
 }
 
@@ -200,6 +301,25 @@ async function kindOf(file: Blob): Promise<"kste" | "mp3" | "mp4" | "jpg" | "png
  * Artist side: sends a file of the permit to Sia through the gateway, streamed
  * from disk; `onProgress` gets 0..1. Resolves to the file's public link.
  */
+/** Upload with three tries: a flaky link must not force the artist to restart the release. */
+export async function uploadWithRetry(
+  file: Blob | Uint8Array,
+  permit: UploadPermit,
+  onProgress?: (done: number) => void,
+  attempts = 3,
+): Promise<string> {
+  let last: unknown;
+  for (let i = 0; i < attempts; i++) {
+    try {
+      return await uploadToSia(file, permit, onProgress);
+    } catch (e) {
+      last = e;
+      if (i < attempts - 1) await new Promise((r) => setTimeout(r, 800 * (i + 1)));
+    }
+  }
+  throw last instanceof Error ? last : new Error(tr("err.couldnTSend"));
+}
+
 export async function uploadToSia(file: Blob | Uint8Array, permit: UploadPermit, onProgress?: (done: number) => void): Promise<string> {
   const blob = asBlob(file);
   const [{ pieces }, kind] = await Promise.all([fingerprint(file), kindOf(blob)]);
@@ -213,7 +333,7 @@ export async function uploadToSia(file: Blob | Uint8Array, permit: UploadPermit,
   // The first node that hosts on Sia and accepts. Asked first, without the
   // file: a refusal mid-send would only show as a cut connection.
   let node = "";
-  let refusal = "Aucun nœud Kasette ne peut héberger ce fichier pour l'instant.";
+  let refusal = tr("err.noKasetteNodeCan");
   for (const candidate of await candidates({ hosting: true })) {
     const check = await fetch(`${candidate}/upload/check`, { method: "POST", headers: { ...headers, "X-Kasette-Size": String(blob.size) } }).catch(() => null);
     if (!check) {
@@ -224,7 +344,7 @@ export async function uploadToSia(file: Blob | Uint8Array, permit: UploadPermit,
       node = candidate;
       break;
     }
-    refusal = ((await check.json().catch(() => ({}))) as { error?: string }).error ?? `Nœud Kasette : erreur ${check.status}`;
+    refusal = ((await check.json().catch(() => ({}))) as { error?: string }).error ?? tr("err.kasetteNodeError", { a: check.status });
     if (check.status < 500) break;
   }
   if (!node) throw new Error(refusal);
@@ -236,7 +356,7 @@ export async function uploadToSia(file: Blob | Uint8Array, permit: UploadPermit,
     xhr.upload.onprogress = (e) => e.lengthComputable && onProgress?.(e.loaded / e.total);
     xhr.onerror = () => {
       setAside(node);
-      reject(new Error("Envoi interrompu : la connexion avec le nœud Kasette a été coupée. Réessaie, un autre nœud prendra le relais."));
+      reject(new Error(tr("err.uploadInterruptedTheConnection")));
     };
     xhr.onload = () => {
       let j: { url?: string; error?: string } = {};
@@ -271,10 +391,26 @@ async function mirror(src: string, from: string, headers: Record<string, string>
   );
 }
 
-/** Listener side: the key of one track, for a subscriber with an active pass. */
+/**
+ * Listener side: the key of one track. Asked unsigned first: a free track is
+ * given to anyone, without an account and without opening any wallet window.
+ * Only when the nodes refuse (401: the track needs an account) is the request
+ * signed with the listener's account.
+ */
 export async function requestKey(release: string, index: number): Promise<string> {
+  try {
+    return await keyFromNodes(release, index, null);
+  } catch (e) {
+    if ((e as Error).message !== NO_SESSION_WALLET) throw e;
+  }
   const message = `kasette:key:1:${release}:${index}:${Date.now()}`;
-  const body = { release, index, message, ...(await signWithSession(message)) };
+  const signed = await signWithSession(message);
+  return keyFromNodes(release, index, { message, ...signed });
+}
+
+/** Collects the key (or enough parts of it) from the nodes; `signed` null asks unsigned. */
+async function keyFromNodes(release: string, index: number, signed: { message: string; signature: string; publicKey: string } | null): Promise<string> {
+  const body = signed ? { release, index, ...signed } : { release, index };
   // Every node at once: one may hold the whole key (older releases, few
   // nodes), or each a part, put back together here. The answer comes as soon
   // as a whole key or enough parts are in: one distant node must not add its
@@ -286,6 +422,8 @@ export async function requestKey(release: string, index: number): Promise<string
     let left = nodes.length;
     const finish = () => {
       if (left > 0) return;
+      // Unsigned and refused: this track needs an account.
+      if (!signed && errors.some((e) => e.status === 401)) return reject(new Error(NO_SESSION_WALLET));
       // Not enough: the refusal that matters most (no subscription) first.
       const noPass = errors.find((e) => e.status === 402);
       if (noPass) return reject(noPass);
@@ -294,7 +432,7 @@ export async function requestKey(release: string, index: number): Promise<string
       if (parts.length > 0) {
         return reject(
           new Error(
-            "Les nœuds Kasette n'ont pas rendu assez de parts de cette clé, ou des parts incompatibles : réessaie dans un instant. Si cela dure, l'artiste doit reconfier les clés.",
+            tr("err.theKasetteNodesDidn"),
           ),
         );
       }
@@ -302,11 +440,11 @@ export async function requestKey(release: string, index: number): Promise<string
       if (errors.length > 0 && errors.every((e) => e.status === 404)) {
         return reject(
           new Error(
-            "L'artiste n'a pas encore confié les clés de ce titre : seul son navigateur peut l'écouter. Elle doit cliquer « Confier les clés » dans son espace.",
+            tr("err.theArtistHasnT"),
           ),
         );
       }
-      reject(errors.find((e) => e.status !== 404) ?? errors[0] ?? new Error("Pas assez de nœuds Kasette joignables pour ce morceau : réessaie dans un instant."));
+      reject(errors.find((e) => e.status !== 404) ?? errors[0] ?? new Error(tr("err.notEnoughReachableKasette")));
     };
     for (const node of nodes) {
       postTo<{ key: string }>(node, "/key", body)
@@ -346,8 +484,8 @@ export async function requestPublicationGrant(address: string): Promise<string> 
     const body = (await r.json().catch(() => ({}))) as { txId?: string; error?: string };
     if (r.ok && body.txId) return body.txId;
     // 409 / 410 / 429 are final: this account is funded, the launch places are gone, or this connection already got one today.
-    if (r.status === 409 || r.status === 410 || r.status === 429) throw new Error(body.error ?? "Crédit refusé.");
-    lastError = new Error(body.error ?? `Nœud Kasette : erreur ${r.status}`);
+    if (r.status === 409 || r.status === 410 || r.status === 429) throw new Error(body.error ?? tr("err.creditRefused"));
+    lastError = new Error(body.error ?? tr("err.kasetteNodeError", { a: r.status }));
   }
-  throw lastError ?? new Error("Aucun nœud Kasette n'a pu créditer ce compte.");
+  throw lastError ?? new Error(tr("err.noKasetteNodeCould2"));
 }

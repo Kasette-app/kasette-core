@@ -1,11 +1,12 @@
 import type { KaspaAddress, KaspaNetwork, Tier } from "@/lib/kaspa/types";
+import { tr } from "@/lib/i18n";
 
 /** Product name: rename the app here. */
 export const APP = {
   name: "Kasette",
-  tagline: "Musique indépendante, écoutée et payée à la source",
+  tagline: "Independent music, listened to and paid at the source",
   description:
-    "Kasette : écoute des artistes indépendants en entier, sans pub ni pistage. Gratuit pendant la construction de l'abonnement.",
+    "Kasette: listen to independent artists in full, no ads, no tracking. Music and podcasts, built on Kaspa.",
 } as const;
 
 /**
@@ -38,6 +39,20 @@ export const FREE_ACCESS = process.env.NEXT_PUBLIC_FREE_ACCESS !== "0";
 
 /** Subscriptions are on sale, on testnet and on mainnet (priced in KAS), unless access is free. */
 export const SELLING_OPEN = !FREE_ACCESS;
+
+/**
+ * Applications to the listening committee. Closed while the committee is on
+ * standby (few artists and listeners, see /comite); set
+ * NEXT_PUBLIC_KASETTE_COMMITTEE_OPEN=1 with the opening, and rebuild.
+ */
+export const COMMITTEE_OPEN = process.env.NEXT_PUBLIC_KASETTE_COMMITTEE_OPEN === "1";
+
+/**
+ * Every listen needs a Kasette account, free-licensed tracks included: it gets
+ * listeners used to having one. Off (false) lets free-licensed tracks play
+ * without an account; published, encrypted tracks always need one.
+ */
+export const ACCOUNT_REQUIRED = false;
 
 /**
  * IPFS gateways the player streams pinned audio from, tried in order
@@ -151,70 +166,81 @@ export type TierConfig = {
  * Tidal $10.99. Apple Music and Tidal include lossless and hi-res, so a
  * lossy-only tier must be clearly cheaper and Hi-Res no dearer than them.
  */
+// Getters: the plans' texts are read in the language shown at render time.
 export const TIERS: Record<Tier, TierConfig> = {
   STANDARD: {
     id: "STANDARD",
     label: "Standard",
     quality: "320 kbps",
-    plain: "Qualité standard",
+    get plain() {
+      return tr("tier.STANDARD.plain");
+    },
     short: "Standard",
-    plainHint: "Un son net, comme sur les plateformes de streaming habituelles",
+    get plainHint() {
+      return tr("tier.STANDARD.plainHint");
+    },
     format: "MP3 320 kbps",
-    access: "Pour écouter tout Kasette",
+    get access() {
+      return tr("tier.STANDARD.access");
+    },
     priceUsd: usdForKas(150),
     priceKas: 150,
     rank: 1,
-    perks: [
-      "Toute la musique et tous les podcasts, en entier",
-      "Un son net, comme sur les autres plateformes",
-      "Messagerie et réactions avec les artistes et les fans",
-      "Sans publicité, sans pistage",
-    ],
+    get perks() {
+      return [tr("tier.STANDARD.perk1"), tr("tier.STANDARD.perk2"), tr("tier.STANDARD.perk3"), tr("tier.STANDARD.perk4")];
+    },
   },
   LOSSLESS: {
     id: "LOSSLESS",
     label: "Hi-Fi",
     quality: "FLAC / ALAC",
-    plain: "Qualité CD",
+    get plain() {
+      return tr("tier.LOSSLESS.plain");
+    },
     short: "CD",
-    plainHint: "Le son exact du CD, sans rien perdre",
-    format: "16-bit / 44,1 kHz",
-    access: "Pour les passionnés",
+    get plainHint() {
+      return tr("tier.LOSSLESS.plainHint");
+    },
+    get format() {
+      return tr("tier.LOSSLESS.format");
+    },
+    get access() {
+      return tr("tier.LOSSLESS.access");
+    },
     priceUsd: usdForKas(225),
     priceKas: 225,
     rank: 2,
-    perks: [
-      "Tout ce qu'offre Standard",
-      "Le son exact du CD, sans aucune perte",
-      "Les avant-premières réservées par les artistes",
-      "L'écoute hors connexion",
-      "Les messages des artistes en premier",
-      "Un badge de soutien sur ton profil",
-    ],
+    get perks() {
+      return [tr("tier.LOSSLESS.perk1"), tr("tier.LOSSLESS.perk2"), tr("tier.LOSSLESS.perk3"), tr("tier.LOSSLESS.perk4"), tr("tier.LOSSLESS.perk5"), tr("tier.LOSSLESS.perk6")];
+    },
   },
   // Sold as "CD / Studio": the one tier above Standard. It opens everything
   // Hi-Fi does (rank 3 ≥ 2) plus the studio masters; Hi-Fi is no longer sold.
   HIRES: {
     id: "HIRES",
     label: "CD / Studio",
-    quality: "FLAC 16 à 24-bit",
-    plain: "Qualité CD et studio",
+    get quality() {
+      return tr("tier.HIRES.quality");
+    },
+    get plain() {
+      return tr("tier.HIRES.plain");
+    },
     short: "CD/Studio",
-    plainHint: "Le son exact du CD, et jusqu'à la qualité studio",
-    format: "16 à 24-bit / jusqu'à 192 kHz",
-    access: "Pour les passionnés",
+    get plainHint() {
+      return tr("tier.HIRES.plainHint");
+    },
+    get format() {
+      return tr("tier.HIRES.format");
+    },
+    get access() {
+      return tr("tier.HIRES.access");
+    },
     priceUsd: usdForKas(300),
     priceKas: 300,
     rank: 3,
-    perks: [
-      "Tout ce qu'offre Standard",
-      "Le son exact du CD, sans aucune perte",
-      "Jusqu'à la qualité studio quand l'artiste la fournit",
-      "Les avant-premières réservées par les artistes",
-      "L'écoute hors connexion",
-      "Un badge de soutien sur ton profil",
-      "2 000 messages et commentaires par mois, inclus",
-    ],
+    get perks() {
+      return [tr("tier.HIRES.perk1"), tr("tier.HIRES.perk2"), tr("tier.HIRES.perk3"), tr("tier.HIRES.perk4"), tr("tier.HIRES.perk5"), tr("tier.HIRES.perk6"), tr("tier.HIRES.perk7")];
+    },
   },
 };
 
@@ -230,5 +256,5 @@ export const MAX_REQUIRED_TIER: Tier = "HIRES";
 /** Playlist featured on the home page, also started by "Écouter" after subscribing. */
 export const FEATURED_PLAYLIST = "pl-signal-bruit";
 
-/** K7 Town is not announced yet: the links to /salle stay hidden until the nodes serve it (gateway/town.mjs). The page itself opens. */
+/** Kasette City is public: /salle, /personnage and /k7 are linked from the site. The node side lives in gateway/town.mjs. */
 export const K7_TOWN_PUBLIC = true;

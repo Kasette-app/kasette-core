@@ -49,11 +49,19 @@ le 2026-10-29.
 
 ## Versions du script
 
-Le site garde chaque gabarit compilé (`src/lib/kaspa/testnet/access-pass-template*.json`)
-pour relire les pass existants. Version 1 : `close` demandait la signature du
-propriétaire, impossible avec Kastle (pas de bouton). Version 2 (actuelle) :
-`close` sans signature. Un renouvellement crée toujours un pass de la version
-actuelle.
+Le site garde chaque gabarit compilé (`src/lib/kaspa/testnet/access-pass-template-v*.json`)
+pour relire les pass existants ; `gateway/pass.mjs` accepte les versions 1 à 4.
+Un renouvellement crée toujours un pass de la version actuelle.
+
+| Version | Changement | Prix Standard / Lossless / Hi-Res (KAS) | Gabarit |
+|---|---|---|---|
+| 1 | `close` demandait la signature du propriétaire, impossible avec Kastle (pas de bouton) | 150 / 225 / 275 | `access-pass-template-v1.json` |
+| 2 | `close` sans signature | 150 / 225 / 275 | `access-pass-template-v2.json` |
+| 3 | Prix du 2026-11-04 | 125 / 175 / 225 | `access-pass-template-v3.json` |
+| 4 (actuelle) | Prix du 2026-11-10, compilée par `scripts/build-access-pass.mjs` | 150 / 225 / 300 | `access-pass-template-v4.json` |
+
+Le palier 2 (Lossless, vendu « Hi-Fi ») n'est plus commercialisé ; il reste
+accepté pour les pass existants. Le palier 3 est vendu « CD / Studio ».
 
 Essais sur testnet-10 (29 oct. 2026) : mint `345969f7…`, renew `c70b43af…`,
 close `ee68dc782521…` (0,997 KAS rendus, pass de test expiré dépensé).

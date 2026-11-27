@@ -12,13 +12,14 @@ import { type AccessPassState, KaspaError, type Tier, type TxReceipt } from "../
 import { now } from "./clock";
 import { readLedger, updateLedger } from "./ledger";
 import { sleep } from "./storage";
+import { tr } from "@/lib/i18n";
 
 function checkPayment(owner: string, tier: Tier, payment: TxReceipt) {
   if (payment.status !== "confirmed" || payment.from !== owner) {
-    throw new KaspaError("NETWORK", "Paiement non confirmé ou émis par un autre wallet.");
+    throw new KaspaError("NETWORK", tr("err.paymentNotConfirmedOr"));
   }
   if (payment.amountKas < TIERS[tier].priceKas) {
-    throw new KaspaError("INSUFFICIENT_FUNDS", "Montant inférieur au prix du palier.");
+    throw new KaspaError("INSUFFICIENT_FUNDS", tr("err.amountBelowThePlan"));
   }
 }
 
@@ -50,7 +51,7 @@ export const mockAccessPass: AccessPassProvider = {
   async renew(owner, tier, payment) {
     checkPayment(owner, tier, payment);
     const current = readLedger().passes[owner];
-    if (!current) throw new KaspaError("NO_PASS", "Aucun AccessPass à renouveler.");
+    if (!current) throw new KaspaError("NO_PASS", tr("err.noAccesspassToRenew"));
     await sleep(500);
     const pass: AccessPassState = {
       ...current,
@@ -67,7 +68,7 @@ export const mockAccessPass: AccessPassProvider = {
 
   async revoke(owner) {
     const current = readLedger().passes[owner];
-    if (!current) throw new KaspaError("NO_PASS", "Aucun AccessPass à révoquer.");
+    if (!current) throw new KaspaError("NO_PASS", tr("err.noAccesspassToRevoke"));
     const pass = { ...current, active: false };
     updateLedger((l) => {
       l.passes[owner] = pass;

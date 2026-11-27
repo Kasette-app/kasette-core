@@ -17,6 +17,7 @@ import { isAddress } from "../address";
 import { clearApiCache, fullTransactions } from "./chain";
 import { kastleSendError, requireKastle } from "./kastle";
 import { TREASURY_ADDRESS } from "./statements";
+import { tr } from "@/lib/i18n";
 
 const PREFIX = "kasette:grant:1:";
 const TREASURY = "kasette:grant:";
@@ -53,9 +54,9 @@ export const isKaspaAddress = (value: string) => isAddress(value);
  */
 export async function grantPublication(to: string, kas = 1, note?: string): Promise<string> {
   const address = to.trim();
-  if (!isKaspaAddress(address)) throw new KaspaError("NOT_IMPLEMENTED", "Adresse Kaspa invalide.");
-  if (!(kas > 0)) throw new KaspaError("NOT_IMPLEMENTED", "Montant invalide.");
-  if (address === TREASURY_ADDRESS) throw new KaspaError("NOT_IMPLEMENTED", "C'est l'adresse de la trésorerie.");
+  if (!isKaspaAddress(address)) throw new KaspaError("NOT_IMPLEMENTED", tr("err.invalidKaspaAddress"));
+  if (!(kas > 0)) throw new KaspaError("NOT_IMPLEMENTED", tr("err.invalidAmount"));
+  if (address === TREASURY_ADDRESS) throw new KaspaError("NOT_IMPLEMENTED", tr("err.thatSTheTreasury"));
   try {
     const txId = await requireKastle().sendKaspa(address, Math.round(kas * 1e8), {
       payload: toHex(`${PREFIX}${(note ?? "").slice(0, 80)}`),

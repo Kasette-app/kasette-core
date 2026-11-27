@@ -20,6 +20,7 @@ import { clearApiCache, fullTransactions } from "./chain";
 import { currentKastleAccount, kastleSendError, requireKastle } from "./kastle";
 import { REVIEWER_ADDRESS } from "./reviews";
 import { SESSION_PREFIX, sendFromSession, sessionWallet } from "./sessionWallet";
+import { tr } from "@/lib/i18n";
 
 export const COMMENTS_ADDRESS: string = process.env.NEXT_PUBLIC_KASETTE_COMMENTS_ADDRESS || REVIEWER_ADDRESS;
 /**
@@ -62,7 +63,7 @@ function text(hex: string | null | undefined): string | null {
  */
 export async function postPayload(payload: string): Promise<string> {
   const me = await currentKastleAccount();
-  if (!me) throw new Error("Connecte ton compte Kastle (testnet-10) pour commenter.");
+  if (!me) throw new Error(tr("err.connectYourAccountTo"));
   const relayed = await relayPost(me, payload).catch(() => null);
   if (relayed) return relayed;
   if (await sessionWallet(me)) return sendFromSession(payload);
@@ -157,7 +158,7 @@ export async function listComments(wallets: string[] = []): Promise<{ comments: 
             text: j.x,
             ...(typeof j.s === "number" && { second: j.s }),
             ...(j.r && { replyTo: j.r }),
-            name: j.n || "Abonné",
+            name: j.n || tr("err.subscriber"),
           });
         }
       } catch {}

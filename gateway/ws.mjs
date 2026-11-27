@@ -1,7 +1,7 @@
 /**
  * A small WebSocket server side (RFC 6455), so the gateway keeps no
  * dependency: text messages only, one frame each, at most MAX_FRAME bytes.
- * That is all K7 Town needs (town.mjs): short JSON messages both ways.
+ * That is all Kasette City needs (town.mjs): short JSON messages both ways.
  */
 import { createHash } from "node:crypto";
 

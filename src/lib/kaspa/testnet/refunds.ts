@@ -13,6 +13,7 @@ import { api, clearApiCache, fullTransactions } from "./chain";
 import { kastleSendError, requireKastle } from "./kastle";
 import { TREASURY_ADDRESS } from "./statements";
 import { isAddress } from "../address";
+import { tr } from "@/lib/i18n";
 
 const REQUEST = "kasette:refund:1:";
 const DONE = "kasette:refunded:1:";
@@ -127,7 +128,7 @@ export async function payRefund(payTxId: string, to: string, sompi: number): Pro
 }
 
 async function send(to: string, sompi: number, payload: string): Promise<string> {
-  if (!isAddress(to)) throw new KaspaError("NOT_IMPLEMENTED", "Adresse de la trésorerie non configurée pour ce réseau.");
+  if (!isAddress(to)) throw new KaspaError("NOT_IMPLEMENTED", tr("err.treasuryAddressNotConfigured"));
   try {
     const txId = await requireKastle().sendKaspa(to, Math.floor(sompi), { payload: toHex(payload) });
     clearApiCache();

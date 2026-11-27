@@ -21,6 +21,7 @@ import { KaspaError, type Tier } from "../types";
 import { clearApiCache, fullTransactions } from "./chain";
 import { kastleSendError, requireKastle } from "./kastle";
 import { isAddress } from "../address";
+import { tr } from "@/lib/i18n";
 
 export const TREASURY_ADDRESS: string = SUBSCRIPTION_COVENANT_ADDRESS;
 const SOMPI = 20_000_000;
@@ -74,7 +75,7 @@ export const periodKey = (start: number) => new Date(start).toISOString().slice(
 
 async function send(payload: string): Promise<string> {
   if (!isAddress(TREASURY_ADDRESS)) {
-    throw new KaspaError("NOT_IMPLEMENTED", "Adresse du trésor non configurée (NEXT_PUBLIC_KASETTE_PAY_ADDRESS).");
+    throw new KaspaError("NOT_IMPLEMENTED", tr("err.treasuryAddressNotConfigured2"));
   }
   try {
     const txId = await requireKastle().sendKaspa(TREASURY_ADDRESS, SOMPI, { payload: toHex(payload) });
@@ -100,7 +101,7 @@ export async function payOut(period: string, root: string, outputs: { address: s
   const merged = new Map<string, number>();
   for (const o of outputs) merged.set(o.address, (merged.get(o.address) ?? 0) + o.sompi);
   const list = [...merged].filter(([, s]) => s >= MIN_PAYOUT_SOMPI).map(([address, s]) => ({ address, amount: String(Math.floor(s)) }));
-  if (list.length === 0) throw new KaspaError("NETWORK", "Aucun montant au-dessus du minimum de versement (0,2 KAS).");
+  if (list.length === 0) throw new KaspaError("NETWORK", tr("err.noAmountAboveThe"));
   try {
     const kastle = requireKastle();
     const built = await kastle.buildTransaction(list, { payload: toHex(`${PAID}${period}:${root}`) });

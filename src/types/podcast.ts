@@ -1,6 +1,42 @@
 import type { CoverArt, Credit, ExternalSource, SynthStyle } from "./catalog";
 
-export type PodcastCategory = "Musique" | "Tech" | "Culture" | "Histoire";
+/**
+ * Podcast universes. "Tech" and "Histoire" are the first categories: kept so
+ * that shows registered with them still read, no longer offered in the studio.
+ */
+export type PodcastCategory =
+  | "Musique"
+  | "Vie d'artiste"
+  | "Création"
+  | "Culture"
+  | "Histoires"
+  | "Interviews"
+  | "Fiction sonore"
+  | "Débats"
+  | "Intimité"
+  | "Voyage"
+  | "Tech"
+  | "Histoire";
+
+/** The universes offered to hosts, in display order. */
+export const PODCAST_UNIVERSES: PodcastCategory[] = [
+  "Musique",
+  "Vie d'artiste",
+  "Création",
+  "Culture",
+  "Histoires",
+  "Interviews",
+  "Fiction sonore",
+  "Débats",
+  "Intimité",
+  "Voyage",
+];
+
+/** How often a show comes out: said honestly, never a streak to keep. */
+export type PodcastFrequency = "weekly" | "biweekly" | "monthly" | "free";
+
+/** A chapter of an episode: where it starts (seconds) and its title. */
+export type Chapter = { start: number; title: string };
 
 export type PodcastShow = {
   id: string;
@@ -15,6 +51,10 @@ export type PodcastShow = {
   style: SynthStyle;
   bpm: number;
   external?: ExternalSource;
+  /** Language of the show, ISO 639-1 ("fr", "en"…). */
+  language?: string;
+  frequency?: PodcastFrequency;
+  tags?: string[];
 };
 
 export type PodcastEpisode = {
@@ -38,4 +78,14 @@ export type PodcastEpisode = {
   free?: boolean;
   /** The file at `audioSrc` is encrypted; its key comes from the key gateway. */
   encrypted?: boolean;
+  season?: number;
+  chapters?: Chapter[];
+  tags?: string[];
+  /** Transcript of the episode, hosted on the nodes (plain text). */
+  transcriptUrl?: string;
+  /**
+   * Scheduled: registered now, listed from this ISO date on. Before it, only
+   * its host sees it in the studio.
+   */
+  scheduledFor?: string;
 };

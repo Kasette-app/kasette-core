@@ -11,6 +11,7 @@
 import { requestPublicationGrant } from "@/lib/gateway/client";
 import { useSession } from "@/store/sessionStore";
 import { toast } from "@/store/toastStore";
+import { tr } from "@/lib/i18n";
 
 const MIN_PUBLISH_KAS = 0.205;
 
@@ -20,23 +21,23 @@ export async function ensurePublicationFunds(): Promise<boolean> {
   await useSession.getState().refresh().catch(() => undefined);
   if ((useSession.getState().wallet?.balanceKas ?? 0) >= MIN_PUBLISH_KAS) return true;
 
-  const txId = await requestPublicationGrant(wallet.address).catch((e: Error) => {
+  const txId = await requestPublicationGrant(wallet.address).catch(() => {
     toast({
       kind: "error",
-      title: "Il manque un peu de KAS",
-      body: `${e.message} Le dépôt coûte 0,2 KAS plus les frais — les 100 premiers artistes sont financés par Kasette.`,
-      action: { label: "Écrire à Kasette", href: "mailto:Kasette.app@proton.me?subject=Financement%20de%20mon%20compte%20artiste" },
+      title: tr("err.aSmallPublishingHiccup"),
+      body: tr("err.weCouldnTPrepare"),
+      action: { label: tr("err.writeToKasette"), href: "mailto:Kasette.app@proton.me?subject=Financement%20de%20mon%20compte%20artiste" },
     });
     return null;
   });
   if (!txId) return false;
 
-  toast({ kind: "info", title: "Crédit en cours", body: "Un nœud t'envoie de quoi publier ; on attend la confirmation." });
+  toast({ kind: "info", title: tr("err.creditOnItsWay"), body: tr("err.aNodeIsSending") });
   for (let i = 0; i < 20; i++) {
     await new Promise((r) => setTimeout(r, 1500));
     await useSession.getState().refresh().catch(() => undefined);
     if ((useSession.getState().wallet?.balanceKas ?? 0) >= MIN_PUBLISH_KAS) return true;
   }
-  toast({ kind: "error", title: "Crédit non confirmé", body: "La transaction n'est pas encore arrivée. Réessaie dans une minute." });
+  toast({ kind: "error", title: tr("err.creditNotConfirmed"), body: tr("err.theTransactionHasnT") });
   return false;
 }

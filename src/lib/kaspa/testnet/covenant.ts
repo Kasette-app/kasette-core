@@ -5,10 +5,11 @@
  * (scripts/build-access-pass.mjs); this file only splices in the treasury key
  * and the state, so no compiler or WASM is needed at runtime.
  */
-import template from "./access-pass-template.json";
+import templateV4 from "./access-pass-template-v4.json";
 import templateV1 from "./access-pass-template-v1.json";
 import templateV2 from "./access-pass-template-v2.json";
 import templateV3 from "./access-pass-template-v3.json";
+import { tr } from "@/lib/i18n";
 
 /**
  * Script versions. 1: first testnet passes, whose close needed a signature
@@ -19,7 +20,7 @@ import templateV3 from "./access-pass-template-v3.json";
  */
 export type PassVersion = 1 | 2 | 3 | 4;
 export const PASS_VERSIONS: readonly PassVersion[] = [4, 3, 2, 1];
-const TEMPLATES = { 1: templateV1, 2: templateV2, 3: templateV3, 4: template } as const;
+const TEMPLATES = { 1: templateV1, 2: templateV2, 3: templateV3, 4: templateV4 } as const;
 
 export type PassState = {
   /** x-only public key of the holder (32 bytes, hex). */
@@ -30,8 +31,8 @@ export type PassState = {
   expires: number;
 };
 
-export const PASS_PERIOD_DAA: number = template.period;
-export const PASS_PRICES_SOMPI: readonly number[] = template.prices;
+export const PASS_PERIOD_DAA: number = templateV4.period;
+export const PASS_PRICES_SOMPI: readonly number[] = templateV4.prices;
 /** Prices compiled into a script version: a pass renews into its own version, at its prices. */
 export const passPricesOf = (version: PassVersion): readonly number[] => TEMPLATES[version].prices;
 
@@ -164,10 +165,10 @@ export function encodeAddress(prefix: string, version: number, payload: Uint8Arr
 
 export function decodeAddress(address: string): { prefix: string; version: number; payload: Uint8Array } {
   const [prefix, body] = address.toLowerCase().split(":");
-  if (!prefix || !body) throw new Error("Adresse Kaspa invalide.");
+  if (!prefix || !body) throw new Error(tr("err.invalidKaspaAddress"));
   const values = [...body].map((c) => CHARSET.indexOf(c));
   if (values.some((v) => v < 0) || polymod([...prefixBits(prefix), 0, ...values]) !== 0n) {
-    throw new Error("Adresse Kaspa invalide.");
+    throw new Error(tr("err.invalidKaspaAddress"));
   }
   const bytes = convertBits(values.slice(0, -8), 5, 8, false);
   return { prefix, version: bytes[0]!, payload: Uint8Array.from(bytes.slice(1)) };
@@ -176,7 +177,7 @@ export function decodeAddress(address: string): { prefix: string; version: numbe
 /** x-only public key behind a Schnorr P2PK address (kaspatest:q…). */
 export function pubkeyOfAddress(address: string): string {
   const { version, payload } = decodeAddress(address);
-  if (version !== VERSION_PUBKEY || payload.length !== 32) throw new Error("Adresse Schnorr (q…) attendue.");
+  if (version !== VERSION_PUBKEY || payload.length !== 32) throw new Error(tr("err.aSchnorrAddressQ"));
   return toHex(payload);
 }
 
@@ -206,12 +207,12 @@ export const MAX_CLOSE_FEE = 1_000_000;
 
 /** Signature script spending an expired pass (version 2) through `close()`. */
 export function closeSignatureScript(redeem: string): string {
-  return pushData(template.dispatch.close) + pushData(redeem);
+  return pushData(templateV4.dispatch.close) + pushData(redeem);
 }
 
 /** Signature script spending the pass through `renew(newTier)` (same entry in every version). */
 export function renewSignatureScript(redeem: string, newTier: PassState["tier"]): string {
-  return (0x50 + newTier).toString(16) + pushData(template.dispatch.renew) + pushData(redeem);
+  return (0x50 + newTier).toString(16) + pushData(templateV4.dispatch.renew) + pushData(redeem);
 }
 
 /** Expiry after a renewal at DAA score `now` (lock time of the transaction). */

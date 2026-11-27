@@ -11,7 +11,7 @@ describe("key backup", () => {
   it("refuses a wrong password or another file", async () => {
     const file = await sealBackup(content, "bon");
     await expect(openBackup(file, "mauvais")).rejects.toThrow(BackupError);
-    await expect(openBackup("{}", "bon")).rejects.toThrow("pas une sauvegarde");
+    await expect(openBackup("{}", "bon")).rejects.toThrow("isn't a Kasette backup");
   });
   it("keeps track keys tied to their chain registration", async () => {
     const withReleases = {

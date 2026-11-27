@@ -28,10 +28,13 @@
  *       valid 2 hours for every file of the list.
  *
  *   WS /town
- *       K7 Town: the square where listeners' K7s meet and their rooms
+ *       Kasette City: the square where listeners' K7s meet and their rooms
  *       (town.mjs). The first message proves the account
- *       (`kasette:town:1:<time>`); K7s, rooms and friendships are kept in
- *       gateway/data/town.json, positions and chat in memory only.
+ *       (`kasette:town:1:<time>`); K7s, rooms, friendships, each room's
+ *       guestbook, the gift inboxes, the co-hosts and the reports K7s filed
+ *       are kept in gateway/data/town.json. Positions, chat, musical
+ *       reactions, who listens along, a room's DJ mode and a multiplayer
+ *       blind test live in memory only.
  *
  *   POST /relay  { text, message, signature, publicKey }
  *       a subscriber's comment, message or profile, signed instead of paid
@@ -59,15 +62,18 @@
  * The ready-made node package is in node/ (Docker).
  */
 import { createCipheriv, createDecipheriv, createHash, randomBytes, timingSafeEqual } from "node:crypto";
-import { appendFileSync, createReadStream, createWriteStream, existsSync, mkdirSync, readFileSync, statfsSync, writeFileSync } from "node:fs";
+import { appendFileSync, createReadStream, createWriteStream, existsSync, mkdirSync, readFileSync, renameSync, statfsSync, writeFileSync } from "node:fs";
 import { rename, rm, stat } from "node:fs/promises";
 import { createServer, request as httpRequest } from "node:http";
+import { fetchMetadata } from "./metadata.mjs";
 import { Readable } from "node:stream";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createRenditions } from "./renditions.mjs";
 import { batchRoot, rejectReason, usage, withinQuota } from "./relay.mjs";
 import { createTown } from "./town.mjs";
+import { backupTown, importTownJson, loadTown, openTownDb, townWriter } from "./db.mjs";
+import { accountTag, applyCount, emptyDay, pruneUsage } from "./usage.mjs";
 import { MIN_STANDARD_SOMPI, PASS_PERIOD_DAA, genuinePass } from "./pass.mjs";
 import { acceptSocket } from "./ws.mjs";
 import { anchorText, anchorTransaction, grantTransaction, isAnchorBody, largestUtxo, sweepTransaction } from "./anchor.mjs";
@@ -106,6 +112,16 @@ const LOCAL = Boolean(FILES) && !RENTERD_PASSWORD;
 const HOSTING = LOCAL || Boolean(RENTERD_PASSWORD);
 /** Room kept free on the disk, beyond each file taken. */
 const DISK_MARGIN = 2 * 1024 ** 3;
+/** Room on the files disk (bytes), shown on /health and the dashboard: when to grow it. */
+function diskUsage() {
+  if (!LOCAL) return {};
+  try {
+    const fs = statfsSync(FILES);
+    return { disk: { total: fs.blocks * fs.bsize, free: fs.bavail * fs.bsize } };
+  } catch {
+    return {};
+  }
+}
 /** Public address of the stored files, as written in the releases' links. */
 const PUBLIC_FILES = LOCAL ? `${(process.env.NODE_URL ?? `http://127.0.0.1:${process.env.PORT ?? 8787}`).replace(/\/$/, "")}/files` : SIA_PUBLIC;
 const localPath = (p) => join(FILES, ...p.split("/"));
@@ -315,8 +331,8 @@ function send(res, origin, status, body) {
     "Content-Type": "application/json",
     // "*": public answers (node state, video qualities) any copy of the site may read.
     ...((origin === "*" || ORIGINS.includes(origin)) && { "Access-Control-Allow-Origin": origin, Vary: "Origin" }),
-    "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, Range, X-Kasette-Message, X-Kasette-Signature, X-Kasette-PublicKey, X-Kasette-Pieces, X-Kasette-Kind, X-Kasette-Size",
+    "Access-Control-Allow-Methods": "POST, GET, DELETE, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Range, Authorization, X-Kasette-Message, X-Kasette-Signature, X-Kasette-PublicKey, X-Kasette-Pieces, X-Kasette-Kind, X-Kasette-Size",
   });
   res.end(JSON.stringify(body));
 }
@@ -331,7 +347,9 @@ async function authenticate({ message, signature, publicKey }, prefix) {
   if (!address) throw fail(401, "Signature invalide.");
   // A built-in wallet speaks for the account that topped it up; otherwise the
   // signer is the account itself (the Kasette wallet signs directly).
-  return (await ownerOf(address)) ?? address;
+  const account = (await ownerOf(address)) ?? address;
+  seenAccount(account);
+  return account;
 }
 
 // ---------- relayed actions ("tout compris", see relay.mjs) ----------
@@ -600,9 +618,79 @@ setInterval(() => void anchorBatch(), ANCHOR_MS).unref();
 // under an id derived from the passkey. Anyone may read it (useless without
 // the passkey); only the account that wrote it may replace it.
 const vaultFile = join(DATA, "vault.json");
-const vault = existsSync(vaultFile) ? JSON.parse(readFileSync(vaultFile, "utf8")) : {};
+const vaultDeletedFile = join(DATA, "vault-deleted.jsonl");
+// Editorial pitches: signed by the artist, two per week and per account.
+const pitchFile = join(DATA, "pitch.jsonl");
+const pitchStatusFile = join(DATA, "pitch-status.json");
+const pitchEntries = existsSync(pitchFile) ? readLines(pitchFile) : [];
+const committeeFile = join(DATA, "committee.json");
+const pitchVotesFile = join(DATA, "pitch-votes.jsonl");
+const committee = existsSync(committeeFile) ? JSON.parse(readFileSync(committeeFile, "utf8")) : { members: [] };
+const pitchVotes = existsSync(pitchVotesFile) ? readLines(pitchVotesFile) : [];
+const isCommittee = (account) => committee.members.includes(account);
+const pitchStatuses = existsSync(pitchStatusFile) ? JSON.parse(readFileSync(pitchStatusFile, "utf8")) : {};
+for (const p of pitchEntries) if (!p.id) p.id = randomBytes(8).toString("hex");
 const VAULT_ID = /^[0-9a-f]{64}$/;
 const VAULT_MAX = 8_000;
+// Caps: a signed write is cheap, so without them anyone could fill the disk or
+// make every write rewrite a huge file. Overridable for tests.
+const VAULT_MAX_ENTRIES = Number(process.env.KASETTE_VAULT_MAX_ENTRIES ?? 10_000);
+const VAULT_MAX_BYTES = Number(process.env.KASETTE_VAULT_MAX_BYTES ?? 64 * 1024 * 1024);
+const VAULT_MAX_PER_OWNER = Number(process.env.KASETTE_VAULT_MAX_PER_OWNER ?? 3);
+const VAULT_WRITES_PER_HOUR = Number(process.env.KASETTE_VAULT_WRITES_PER_HOUR ?? 30);
+const vault = {};
+let vaultBytes = 0;
+try {
+  if (existsSync(vaultFile)) {
+    const saved = JSON.parse(readFileSync(vaultFile, "utf8"));
+    for (const [id, entry] of Object.entries(saved)) {
+      if (VAULT_ID.test(id) && entry && typeof entry.owner === "string" && typeof entry.blob === "string") {
+        vault[id] = entry;
+        vaultBytes += entry.blob.length;
+      }
+    }
+  }
+} catch (e) {
+  // Never start on an empty vault silently: keep the unreadable file aside.
+  console.error("vault.json illisible, mis de côté :", e.message);
+  try {
+    renameSync(vaultFile, `${vaultFile}.corrupt-${Date.now()}`);
+  } catch {
+    /* nothing more to do */
+  }
+}
+/** Writes vault.json atomically: a crash mid-write must not lose every backup. */
+function saveVault() {
+  const tmp = `${vaultFile}.tmp`;
+  writeFileSync(tmp, JSON.stringify(vault));
+  renameSync(tmp, vaultFile);
+}
+function ownerVaultCount(owner) {
+  let count = 0;
+  for (const entry of Object.values(vault)) if (entry.owner === owner) count++;
+  return count;
+}
+const vaultWriteHours = new Map();
+/** Per-account ceiling, independent of the per-visitor rate limit. */
+function vaultWriteAllowed(account) {
+  const hour = Math.floor(Date.now() / 3_600_000);
+  const seen = vaultWriteHours.get(account);
+  if (!seen || seen.hour !== hour) {
+    if (vaultWriteHours.size > 100_000) vaultWriteHours.clear();
+    vaultWriteHours.set(account, { hour, count: 1 });
+    return true;
+  }
+  return ++seen.count <= VAULT_WRITES_PER_HOUR;
+}
+/** Minimal trace of a deletion (no blob, no address), for the retention policy. */
+function logVaultDeletion(id) {
+  try {
+    const digest = createHash("sha256").update(id).digest("hex").slice(0, 32);
+    appendFileSync(vaultDeletedFile, JSON.stringify({ at: Date.now(), id: digest }) + "\n");
+  } catch (e) {
+    console.error("journal vault :", e.message);
+  }
+}
 
 // ---------- listening room: who is listening right now ----------
 // A listener whose K7 is in the room (their choice, on their public profile)
@@ -649,21 +737,36 @@ const presentNow = () => {
   return out;
 };
 
-// ---------- K7 Town (town.mjs): the square and the rooms, over a WebSocket ----------
-const townFile = join(DATA, "town.json");
-const townState = existsSync(townFile) ? JSON.parse(readFileSync(townFile, "utf8")) : {};
-let townSave = null;
-const town = createTown({
-  state: townState,
-  // Written at most every two seconds, whatever happens in between.
-  persist: () => {
-    townSave ??= setTimeout(() => {
-      townSave = null;
-      writeFileSync(`${townFile}.tmp`, JSON.stringify(townState));
-      rename(`${townFile}.tmp`, townFile).catch((e) => console.error(`[town] ${e.message}`));
-    }, 2000);
-  },
-});
+// ---------- Kasette City (town.mjs): the square and the rooms, over a WebSocket ----------
+// The world lives in SQLite (db.mjs): one row per K7, room, friendship, guestbook,
+// gift, co-host list and report. An old town.json is imported once, then renamed,
+// so going back to the previous version still finds its file.
+const townDb = openTownDb(join(DATA, "town.db"));
+let townState = loadTown(townDb);
+const legacyTown = join(DATA, "town.json");
+if (existsSync(legacyTown)) {
+  try {
+    const rows = Object.keys(townState.pets).length ? 0 : importTownJson(townDb, JSON.parse(readFileSync(legacyTown, "utf8")));
+    if (rows) {
+      townState = loadTown(townDb);
+      renameSync(legacyTown, `${legacyTown}.imported`);
+      console.log(`[town] town.json importé : ${rows} lignes.`);
+    }
+  } catch (e) {
+    console.error(`[town] import de town.json impossible : ${e.message}`);
+  }
+}
+const town = createTown({ state: townState, persist: townWriter(townDb, townState) });
+// One consistent copy a day (VACUUM INTO): copying the file while the node writes
+// can catch a torn page. backupTown keeps the last seven.
+const townBackup = setInterval(() => {
+  try {
+    backupTown(townDb, join(DATA, "backup"));
+  } catch (e) {
+    console.error(`[town] sauvegarde : ${e.message}`);
+  }
+}, 24 * 60 * 60 * 1000);
+townBackup.unref();
 /** Sockets waiting for their hello, per visitor: a few at most. */
 const townPending = new Map();
 function townSocket(req, socket, head) {
@@ -707,16 +810,144 @@ function townSocket(req, socket, head) {
 }
 
 const routes = {
+  // Anonymous usage counts (usage.mjs): totals only, nothing that names a visitor.
+  "POST /count": async (b) => {
+    const why = applyCount(usageDay(), b);
+    if (why) throw fail(400, why);
+    return { ok: true };
+  },
   "POST /vault": async (b) => {
     const id = String(b.id ?? "");
     const blob = String(b.blob ?? "");
     if (!VAULT_ID.test(id) || !blob || blob.length > VAULT_MAX) throw fail(400, "Sauvegarde invalide.");
     const digest = createHash("sha256").update(blob).digest("hex");
     const account = await authenticate(b, `kasette:vault:1:${id}:${digest}:`);
-    if (vault[id] && vault[id].owner !== account) throw fail(403, "Cette sauvegarde appartient à un autre compte.");
+    if (!vaultWriteAllowed(account)) throw fail(429, "Trop de sauvegardes : réessaie plus tard.");
+    const previous = vault[id];
+    if (previous && previous.owner !== account) throw fail(403, "Cette sauvegarde appartient à un autre compte.");
+    if (!previous) {
+      if (Object.keys(vault).length >= VAULT_MAX_ENTRIES || vaultBytes + blob.length > VAULT_MAX_BYTES) {
+        throw fail(503, "Le service de sauvegarde est plein : réessaie plus tard.");
+      }
+      if (ownerVaultCount(account) >= VAULT_MAX_PER_OWNER) {
+        throw fail(429, "Limite de sauvegardes atteinte pour ce compte.");
+      }
+    }
+    const previousBytes = previous ? previous.blob.length : 0;
     vault[id] = { owner: account, blob, at: Date.now() };
-    writeFileSync(vaultFile, JSON.stringify(vault));
+    vaultBytes += blob.length - previousBytes;
+    try {
+      saveVault();
+    } catch (e) {
+      // Roll back memory if the disk refused the write.
+      if (previous) vault[id] = previous;
+      else delete vault[id];
+      vaultBytes -= blob.length - previousBytes;
+      console.error("vault : écriture impossible :", e.message);
+      throw fail(500, "Sauvegarde impossible pour l'instant : réessaie.");
+    }
     return { ok: true };
+  },
+  // The owner deletes their own sealed copy (same signature scheme as POST,
+  // a different prefix so a stored POST proof cannot be replayed as a delete).
+  "DELETE /vault": async (b) => {
+    const id = String(b.id ?? "");
+    if (!VAULT_ID.test(id)) throw fail(400, "Sauvegarde invalide.");
+    const account = await authenticate(b, `kasette:vault:delete:1:${id}:`);
+    if (!vaultWriteAllowed(account)) throw fail(429, "Trop de sauvegardes : réessaie plus tard.");
+    const entry = vault[id];
+    if (!entry) return { ok: true };
+    if (entry.owner !== account) throw fail(403, "Cette sauvegarde appartient à un autre compte.");
+    delete vault[id];
+    vaultBytes -= entry.blob.length;
+    try {
+      saveVault();
+    } catch (e) {
+      vault[id] = entry;
+      vaultBytes += entry.blob.length;
+      console.error("vault : suppression impossible :", e.message);
+      throw fail(500, "Suppression impossible pour l'instant : réessaie.");
+    }
+    logVaultDeletion(id);
+    return { ok: true };
+  },
+  // An artist asks for an editorial slot (the Friday cassette, playlists).
+  // Kept as signed lines in gateway/data/pitch.jsonl for the curator.
+  "POST /pitch": async (b) => {
+    const releaseId = String(b.releaseId ?? "");
+    const text = String(b.text ?? "").trim();
+    if (!/^[A-Za-z0-9:_-]{1,160}$/.test(releaseId) || !text || text.length > 300) throw fail(400, "Candidature invalide.");
+    const digest = createHash("sha256").update(text).digest("hex");
+    const account = await authenticate(b, `kasette:pitch:1:${releaseId}:${digest}:`);
+    const week = Math.floor(Date.now() / (7 * 86_400_000));
+    if (pitchEntries.filter((p) => p.account === account && p.week === week).length >= 2) {
+      throw fail(429, "Deux candidatures par semaine au maximum.");
+    }
+    const entry = { id: randomBytes(8).toString("hex"), account, releaseId, text, at: Date.now(), week };
+    appendFileSync(pitchFile, JSON.stringify(entry) + "\n");
+    pitchEntries.push(entry);
+    return { ok: true };
+  },
+  // An artist reads back their own pitches and their status.
+  "POST /pitch/mine": async (b) => {
+    const account = await authenticate(b, "kasette:pitch-mine:1:");
+    return {
+      pitches: pitchEntries
+        .filter((p) => p.account === account)
+        .slice(-20)
+        .map((p) => ({ id: p.id, releaseId: p.releaseId, text: p.text, at: p.at, status: pitchStatuses[p.id]?.status ?? "received" })),
+    };
+  },
+  // Committee members: open pitches to examine (no applicant address).
+  "POST /pitch/open": async (b) => {
+    const account = await authenticate(b, "kasette:pitch-open:1:");
+    if (!isCommittee(account)) throw fail(403, "Réservé au comité d'écoute.");
+    return {
+      pitches: pitchEntries
+        .filter((p) => !["selected", "rejected"].includes(pitchStatuses[p.id]?.status ?? "received"))
+        .slice(-100)
+        .map((p) => ({ id: p.id, releaseId: p.releaseId, text: p.text, at: p.at })),
+    };
+  },
+  // Curator: latest pitches with their status, and status changes.
+  "POST /pitch/status": async (b, req) => {
+    if (!rescueAllowed(req)) throw fail(403, "Réservé à l'opérateur du nœud.");
+    const id = String(b.id ?? "");
+    const status = String(b.status ?? "");
+    if (!/^[0-9a-f]{8,64}$/.test(id) || !["received", "listening", "selected", "rejected"].includes(status)) {
+      throw fail(400, "Statut invalide.");
+    }
+    if (!pitchEntries.some((p) => p.id === id)) throw fail(404, "Candidature inconnue.");
+    pitchStatuses[id] = { status, at: Date.now() };
+    writeFileSync(pitchStatusFile, JSON.stringify(pitchStatuses));
+    return { ok: true };
+  },
+  "POST /pitch/vote": async (b) => {
+    const pitchId = String(b.pitchId ?? "");
+    const vote = String(b.vote ?? "");
+    const entry = pitchEntries.find((p) => p.id === pitchId);
+    if (!entry || !["listening", "selected", "rejected"].includes(vote)) throw fail(400, "Vote invalide.");
+    const account = await authenticate(b, `kasette:pitch-vote:1:${pitchId}:${vote}:`);
+    if (!isCommittee(account)) throw fail(403, "Réservé au comité d'écoute.");
+    if (entry.account === account) throw fail(403, "On ne vote pas pour sa propre sortie.");
+    const already = pitchVotes.findIndex((v) => v.pitchId === pitchId && v.account === account);
+    const fresh = { pitchId, account, vote, at: Date.now() };
+    if (already >= 0) pitchVotes[already] = fresh;
+    else pitchVotes.push(fresh);
+    writeFileSync(pitchVotesFile, pitchVotes.map((v) => JSON.stringify(v)).join("\n") + "\n");
+    return { ok: true };
+  },
+  "POST /pitch/committee/mine": async (b) => {
+    const account = await authenticate(b, "kasette:committee-mine:1:");
+    return { member: isCommittee(account) };
+  },
+  "POST /pitch/committee": async (b, req) => {
+    if (!rescueAllowed(req)) throw fail(403, "Réservé à l'opérateur du nœud.");
+    const add = Array.isArray(b.add) ? b.add.filter((a) => typeof a === "string") : [];
+    const remove = Array.isArray(b.remove) ? b.remove.filter((a) => typeof a === "string") : [];
+    committee.members = [...new Set([...committee.members.filter((m) => !remove.includes(m)), ...add])];
+    writeFileSync(committeeFile, JSON.stringify(committee));
+    return { ok: true, members: committee.members };
   },
   "POST /presence": async (b) => {
     const account = await authenticate(b, "kasette:presence:1:");
@@ -745,7 +976,7 @@ const routes = {
     return { transactionId: answer.transactionId };
   },
   "POST /receipt": async (b) => receipt(b),
-  "GET /health": async () => ({ ok: true, name: process.env.NODE_NAME ?? "Nœud Kasette", releases: Object.keys(store).length, operator: OPERATOR, anchorAddress: ANCHOR_ADDRESS, anchor: anchorState, grantAddress: GRANT_ADDRESS, grants: grants.length, grantLimit: GRANT_LIMIT, ...(anchorError && { anchorError }), sia: HOSTING, storage: LOCAL ? "disque" : RENTERD_PASSWORD ? "sia" : null, siaPublic: PUBLIC_FILES, town: town.stats() }),
+  "GET /health": async () => ({ ...diskUsage(), ok: true, name: process.env.NODE_NAME ?? "Nœud Kasette", releases: Object.keys(store).length, operator: OPERATOR, anchorAddress: ANCHOR_ADDRESS, anchor: anchorState, grantAddress: GRANT_ADDRESS, grants: grants.length, grantLimit: GRANT_LIMIT, ...(anchorError && { anchorError }), sia: HOSTING, storage: LOCAL ? "disque" : RENTERD_PASSWORD ? "sia" : null, siaPublic: PUBLIC_FILES, town: town.stats() }),
 
   "POST /keys": async (b) => {
     const release = String(b.release ?? "");
@@ -854,9 +1085,17 @@ const routes = {
   "POST /key": async (b) => {    const release = String(b.release ?? "");
     const index = Number(b.index);
     if (!/^release:[0-9a-f]{64}$/.test(release) || !Number.isInteger(index)) throw fail(400, "Demande invalide.");
-    const account = await authenticate(b, `kasette:key:1:${release}:${index}:`);
+    // A free track (offered by its artist, or every track while access is
+    // free) plays without an account: no signature asked. Any other needs one.
+    const unsigned = !b.signature;
+    const account = unsigned ? null : await authenticate(b, `kasette:key:1:${release}:${index}:`);
     const key = store[release]?.[index];
     if (!key) throw fail(404, "Clé inconnue pour ce morceau.");
+    if (unsigned) {
+      const found = await releaseTx(release);
+      if (found?.data?.f !== 1 && !FREE_ACCESS) throw fail(401, "Compte requis pour écouter ce morceau.");
+      return { key };
+    }
     // The release's own artist always gets it; a release the artist offers free
     // (`f: 1` on its registration) needs no pass either; others need an active
     // subscription.
@@ -878,6 +1117,8 @@ const KINDS = {
   jpg: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff,
   png: (b) => b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])),
   webp: (b) => b.subarray(0, 4).toString("latin1") === "RIFF" && b.subarray(8, 12).toString("latin1") === "WEBP",
+  // Lyrics: plain UTF-8 text, small, never encrypted (they are meant to be read).
+  txt: (b) => b.length > 0 && !b.includes(0),
 };
 const renterdAuth = () => `Basic ${Buffer.from(`:${RENTERD_PASSWORD}`).toString("base64")}`;
 const renditions = createRenditions({ dataDir: DATA, relayBase: `http://127.0.0.1:${PORT}`, siaPublic: PUBLIC_FILES, bucket: BUCKET, renterd: RENTERD, renterdAuth, files: LOCAL ? FILES : null });
@@ -940,7 +1181,9 @@ async function authorizeUpload(req, size, count = true) {
   if (size > MAX_UPLOAD) throw fail(413, "Fichier trop gros.");
   const h = (name) => String(req.headers[name] ?? "");
   const kind = h("x-kasette-kind");
-  if (!KINDS[kind]) throw fail(415, "Seuls les fichiers chiffrés par Kasette, les épisodes MP3/MP4 et les images JPEG, PNG ou WebP sont acceptés.");
+  if (!KINDS[kind]) throw fail(415, "Seuls les fichiers chiffrés par Kasette, les épisodes MP3/MP4, les images JPEG, PNG ou WebP et les paroles (texte) sont acceptés.");
+  // Lyrics are short by nature: a small cap keeps the nodes free for audio and images.
+  if (kind === "txt" && size > 64 * 1024) throw fail(413, "Paroles trop longues (64 Ko maximum).");
   const pieces = h("x-kasette-pieces").split(",");
   if (pieces.length !== Math.ceil(size / PIECE) || pieces.some((x) => !/^[0-9a-f]{64}$/.test(x))) throw fail(400, "Empreintes du fichier invalides.");
   const hash = createHash("sha256").update(pieces.join(",")).digest("hex");
@@ -1139,7 +1382,7 @@ function blockOf(upstream, i, size) {
 }
 
 /** Content type of a stored file, from its name. */
-const TYPES = { mp3: "audio/mpeg", mp4: "video/mp4", kste: "application/octet-stream", jpg: "image/jpeg", png: "image/png", webp: "image/webp" };
+const TYPES = { mp3: "audio/mpeg", mp4: "video/mp4", kste: "application/octet-stream", jpg: "image/jpeg", png: "image/png", webp: "image/webp", txt: "text/plain; charset=utf-8" };
 
 /** A file from this node's disk, with byte ranges (GET /files/… and /media/…). */
 async function fromDisk(req, res, rel) {
@@ -1233,6 +1476,21 @@ const SELF = (process.env.NODE_URL ?? "").replace(/\/$/, "");
 const statsFile = join(DATA, "stats.json");
 const stats = { served: {}, peers: {}, receipts: {}, ...(existsSync(statsFile) ? JSON.parse(readFileSync(statsFile, "utf8")) : {}) };
 const today = () => new Date().toISOString().slice(0, 10);
+/** Anonymous usage counts of the day (usage.mjs). */
+const usageDay = () => ((stats.usage ??= {})[today()] ??= emptyDay());
+let activeDay = "";
+let activeTags = new Set();
+/** Counts an account as active today, once (only a short hash, in memory). */
+function seenAccount(account) {
+  if (activeDay !== today()) {
+    activeDay = today();
+    activeTags = new Set();
+  }
+  const tag = accountTag(account);
+  if (activeTags.has(tag)) return;
+  activeTags.add(tag);
+  usageDay().active++;
+}
 function served(bytes) {
   stats.served[today()] = (stats.served[today()] ?? 0) + bytes;
 }
@@ -1241,6 +1499,7 @@ function saveStats() {
   for (const d of Object.keys(stats.served)) if (d < keep) delete stats.served[d];
   for (const days of Object.values(stats.peers)) for (const d of Object.keys(days)) if (d < keep) delete days[d];
   for (const d of Object.keys(stats.receipts)) if (d < keep) delete stats.receipts[d];
+  pruneUsage(stats.usage ??= {});
   writeFileSync(statsFile, JSON.stringify(stats));
 }
 async function peerUrls() {
@@ -1308,7 +1567,12 @@ setInterval(saveStats, 60_000).unref();
  * nothing else and doesn't hammer the Kaspa API. Behind Caddy (a private
  * address), the visitor's address comes from X-Forwarded-For.
  */
-const LIMITS = { media: 1200, other: 120 };
+const LIMITS = {
+  media: 1200,
+  other: 120,
+  vaultRead: Number(process.env.KASETTE_LIMIT_VAULT_READ ?? 60),
+  vaultWrite: Number(process.env.KASETTE_LIMIT_VAULT_WRITE ?? 10),
+};
 const hits = new Map();
 const PRIVATE = /^(::ffff:)?(127\.|10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.)|^::1$/;
 function visitor(req) {
@@ -1332,7 +1596,14 @@ const server = createServer(async (req, res) => {
   const origin = req.headers.origin ?? "";
   if (req.method === "OPTIONS") return send(res, origin, 204, {});
   const path = new URL(req.url, "http://x").pathname;
-  const kind = path.startsWith("/media/") || path.startsWith("/files/") ? "media" : "other";
+  const kind =
+    path.startsWith("/media/") || path.startsWith("/files/")
+      ? "media"
+      : path === "/vault"
+        ? req.method === "GET" || req.method === "HEAD"
+          ? "vaultRead"
+          : "vaultWrite"
+        : "other";
   if (path !== "/health" && overLimit(req, kind)) {
     res.writeHead(429, { "Retry-After": "60", "Access-Control-Allow-Origin": "*" });
     return res.end();
@@ -1365,11 +1636,49 @@ const server = createServer(async (req, res) => {
     const [r, kas] = await Promise.all([rates(), kasUsd()]);
     return r.rates ? send(res, "*", 200, { date: r.date, rates: r.rates, kasUsd: kas }) : send(res, "*", 503, { error: "rates unavailable" });
   }
+  // Studio: metadata from a pasted music link (Spotify/Deezer/SoundCloud/YouTube),
+  // never the audio itself.
+  if (req.method === "GET" && path === "/metadata") {
+    try {
+      return send(res, "*", 200, await fetchMetadata(new URL(req.url, "http://x").searchParams.get("url") ?? ""));
+    } catch (e) {
+      return send(res, "*", e.status ?? 500, { error: e.status ? e.message : "Erreur de métadonnées." });
+    }
+  }
+  // Public aggregates of the listening committee's votes (never who voted).
+  if (req.method === "GET" && path === "/pitch/votes") {
+    const by = new Map();
+    for (const v of pitchVotes) {
+      const row = by.get(v.pitchId) ?? { pitchId: v.pitchId, listening: 0, selected: 0, rejected: 0, total: 0 };
+      row[v.vote] = (row[v.vote] ?? 0) + 1;
+      row.total++;
+      by.set(v.pitchId, row);
+    }
+    return send(res, "*", 200, { votes: [...by.values()] });
+  }
+  if (req.method === "GET" && path === "/pitch/committee") {
+    if (!rescueAllowed(req)) return send(res, "*", 403, { error: "Réservé à l'opérateur du nœud." });
+    return send(res, "*", 200, { members: committee.members });
+  }
   if (req.method === "GET" && path === "/presence") return send(res, "*", 200, presentNow());
   if (req.method === "GET" && path === "/vault") {
     const id = new URL(req.url, "http://x").searchParams.get("id") ?? "";
     const v = VAULT_ID.test(id) ? vault[id] : undefined;
     return v ? send(res, "*", 200, { blob: v.blob }) : send(res, "*", 404, { error: "Aucune sauvegarde." });
+  }
+  // Curator export: latest pitches (JSON), with the node's operator token.
+  if (req.method === "GET" && path === "/pitch") {
+    if (!rescueAllowed(req)) return send(res, "*", 403, { error: "Réservé à l'opérateur du nœud." });
+    return send(res, "*", 200, {
+      pitches: pitchEntries.slice(-500).map((p) => ({
+        id: p.id,
+        account: p.account,
+        releaseId: p.releaseId,
+        text: p.text,
+        at: p.at,
+        status: pitchStatuses[p.id]?.status ?? "received",
+      })),
+    });
   }
   if (req.method === "GET" && path === "/relay/anchors") return send(res, "*", 200, anchors.slice(-500));
   if (req.method === "GET" && path === "/relay/usage") {

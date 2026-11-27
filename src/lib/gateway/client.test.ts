@@ -28,6 +28,7 @@ vi.mock("@/lib/kaspa/testnet/kastle", () => ({
 }));
 
 vi.mock("@/lib/kaspa/testnet/sessionWallet", () => ({
+  NO_SESSION_WALLET: "no wallet",
   signWithSession: async () => ({ publicKey: "pk", signature: "sig" }),
 }));
 
@@ -114,7 +115,7 @@ describe("key deposit across nodes", () => {
     // split nobody else joined, the first split is gone from that node.
     h.refuseKeys.add("https://n2.test");
     h.refuseKeys.add("https://n3.test");
-    await expect(depositKeys(release, { 0: key0 }, permit)).rejects.toThrow(/1 nœud sur 2/);
+    await expect(depositKeys(release, { 0: key0 }, permit)).rejects.toThrow(/1 node\(s\) out of 2/);
     await expect(requestKey(release, 0)).rejects.toThrow(/parts|incompatibles/);
   });
 
@@ -127,7 +128,7 @@ describe("key deposit across nodes", () => {
 
   it("refuses a re-split with fewer than three nodes, rather than storing whole keys", async () => {
     h.nodes = ["https://n1.test", "https://n2.test"];
-    await expect(depositKeys(release, { 0: key0 }, permit, { requireSplit: true })).rejects.toThrow(/3 nœuds/);
+    await expect(depositKeys(release, { 0: key0 }, permit, { requireSplit: true })).rejects.toThrow(/3 reachable nodes/);
     expect(h.board.size).toBe(0);
   });
 

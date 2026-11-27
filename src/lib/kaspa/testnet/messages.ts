@@ -13,6 +13,7 @@
 import { type MessageKeys, createMessageKeys, seal } from "@/lib/messages/crypto";
 import { type Conversation, type KeyPost, type MessagePost, buildInbox } from "@/lib/messages/inbox";
 import { authoredPayloads, postPayload } from "./comments";
+import { tr } from "@/lib/i18n";
 
 const MKEY = "kasette:mkey:1:";
 const MSG = "kasette:msg:1:";
@@ -36,12 +37,12 @@ export async function enableMessaging(owner: string): Promise<void> {
   await postPayload(MKEY + keys.pub);
 }
 
-type Prefs = { accepted: string[]; blocked: string[]; seenAt: number };
+type Prefs = { accepted: string[]; blocked: string[]; seenAt: number; peerSeen?: Record<string, number> };
 export function messagePrefs(owner: string): Prefs {
   try {
-    return { accepted: [], blocked: [], seenAt: 0, ...(JSON.parse(localStorage.getItem(PREFS(owner)) ?? "{}") as Partial<Prefs>) };
+    return { accepted: [], blocked: [], seenAt: 0, peerSeen: {}, ...(JSON.parse(localStorage.getItem(PREFS(owner)) ?? "{}") as Partial<Prefs>) };
   } catch {
-    return { accepted: [], blocked: [], seenAt: 0 };
+    return { accepted: [], blocked: [], seenAt: 0, peerSeen: {} };
   }
 }
 export function setMessagePrefs(owner: string, change: Partial<Prefs>) {
@@ -75,7 +76,7 @@ export async function loadMailbox(owner: string, wallets: string[]): Promise<Mai
 /** Sends `text` to `to` (whose public key is `toPub`), signed with the sender's pseudonym. */
 export async function sendMessage(owner: string, to: string, toPub: string, text: string, name: string): Promise<string> {
   const keys = messageKeys(owner);
-  if (!keys) throw new Error("Active d'abord ta messagerie.");
+  if (!keys) throw new Error(tr("err.turnOnYourMessages"));
   const sealed = await seal(keys.priv, toPub, JSON.stringify({ x: text.slice(0, 500), n: name.slice(0, 40) }));
   return postPayload(MSG + JSON.stringify({ t: to, n: sealed.n, c: sealed.c }));
 }

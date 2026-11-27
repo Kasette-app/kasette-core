@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n";
 /**
  * Shamir secret sharing over GF(256) (roadmap, phase 16, step 5): a track's
  * key is cut into n parts, one per node; any k of them give the key back,
@@ -74,10 +75,10 @@ export type SplitOptions = {
 
 /** Cuts `secret` into `n` parts, any `k` of which give it back. */
 export function split(secret: string, n: number, k: number, opts: SplitOptions = {}): string[] {
-  if (!(k >= 2 && n >= k && n <= 255)) throw new Error("Découpage invalide.");
+  if (!(k >= 2 && n >= k && n <= 255)) throw new Error(tr("err.invalidSplit"));
   const random = opts.random ?? defaultRandom;
   const gen = opts.gen ?? newGeneration(random);
-  if (!GENERATIONS.test(gen)) throw new Error("Découpage invalide.");
+  if (!GENERATIONS.test(gen)) throw new Error(tr("err.invalidSplit"));
   const payload = utf8(`${MAGIC}${fingerprint(secret)}:${secret}`);
   const shares = Array.from({ length: n }, () => new Uint8Array(payload.length));
   for (let i = 0; i < payload.length; i++) {

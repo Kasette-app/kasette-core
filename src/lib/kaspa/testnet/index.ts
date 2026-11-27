@@ -26,6 +26,7 @@ import { COMMENTS_ADDRESS, hideComment, listComments, postComment } from "./comm
 import { TREASURY_ADDRESS, listStatements, payOut, publishRoot, sendStatement } from "./statements";
 import { PASS_DEPOSIT_SOMPI, canClose, closePass, daaToMs, findPass, getVirtualDaa, mintPass, renewPass } from "./pass";
 import { isAddress } from "../address";
+import { tr } from "@/lib/i18n";
 
 /** Set while the user wants to stay connected (a UI memory, never a proof of identity). */
 const CONNECTED_KEY = "kasette.kastle.connected";
@@ -47,7 +48,7 @@ const remembered = () => {
 function payAddress(): string {
   const to = SUBSCRIPTION_COVENANT_ADDRESS;
   if (!isAddress(to)) {
-    throw new KaspaError("NOT_IMPLEMENTED", "Adresse de paiement Kasette non configurée (NEXT_PUBLIC_KASETTE_PAY_ADDRESS).");
+    throw new KaspaError("NOT_IMPLEMENTED", tr("err.kasettePaymentAddressNot"));
   }
   return to;
 }
@@ -118,9 +119,9 @@ const wallet: WalletProvider = {
   async pay(request, onStep) {
     const to = payAddress();
     const from = await currentKastleAccount();
-    if (!from) throw new KaspaError("NO_WALLET", "Reconnecte Kastle sur testnet-10.");
+    if (!from) throw new KaspaError("NO_WALLET", tr("err.reconnectKastleOnThe"));
     if (request.amountKas + sompiToKas(BigInt(PASS_DEPOSIT_SOMPI)) > (await info(from)).balanceKas) {
-      throw new KaspaError("INSUFFICIENT_FUNDS", "Solde insuffisant : demande des KAS de test au faucet.");
+      throw new KaspaError("INSUFFICIENT_FUNDS", tr("err.notEnoughBalanceTop"));
     }
 
     onStep({ step: "signing" });
@@ -170,7 +171,7 @@ const wallet: WalletProvider = {
       if (Date.now() > deadline) {
         throw new KaspaError(
           "NETWORK",
-          `Transaction envoyée (${txId.slice(0, 12)}…) mais pas encore confirmée : ton abonnement apparaîtra dès qu'elle le sera.`,
+          tr("err.transactionSentButNot", { a: txId.slice(0, 12) }),
         );
       }
       await sleep(1000);
@@ -214,7 +215,7 @@ async function derivePass(owner: string): Promise<AccessPassState | null> {
 
 function checkPayment(owner: string, payment: TxReceipt) {
   if (payment.status !== "confirmed" || payment.from !== owner) {
-    throw new KaspaError("NETWORK", "Paiement non confirmé ou émis par un autre wallet.");
+    throw new KaspaError("NETWORK", tr("err.paymentNotConfirmedOr"));
   }
 }
 
@@ -234,27 +235,27 @@ const accessPass: AccessPassProvider = {
   async mint(owner, _tier, payment) {
     checkPayment(owner, payment);
     const pass = await derivePass(owner);
-    if (!pass) throw new KaspaError("NETWORK", "Pass pas encore visible sur la chaîne : il apparaîtra dans quelques secondes.");
+    if (!pass) throw new KaspaError("NETWORK", tr("err.passNotVisibleOn"));
     return pass;
   },
 
   async renew(owner, _tier, payment) {
     checkPayment(owner, payment);
     const pass = await derivePass(owner);
-    if (!pass) throw new KaspaError("NETWORK", "Pass pas encore visible sur la chaîne : il apparaîtra dans quelques secondes.");
+    if (!pass) throw new KaspaError("NETWORK", tr("err.passNotVisibleOn"));
     return pass;
   },
 
   async close(owner) {
     const pass = await findPass(owner, payAddress());
-    if (!pass) throw new KaspaError("NO_PASS", "Aucun pass à clôturer.");
+    if (!pass) throw new KaspaError("NO_PASS", tr("err.noPassToClose"));
     const txId = await closePass(pass, payAddress());
     clearApiCache();
     return txId;
   },
 
   revoke: async () => {
-    throw new KaspaError("NOT_IMPLEMENTED", "La révocation d'un pass est gérée hors chaîne par Kasette.");
+    throw new KaspaError("NOT_IMPLEMENTED", tr("err.revokingAPassIs"));
   },
 };
 

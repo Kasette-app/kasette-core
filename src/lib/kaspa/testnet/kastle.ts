@@ -14,6 +14,7 @@ import { NETWORK } from "@/config/constants";
 import { toast } from "@/store/toastStore";
 import { KaspaError } from "../types";
 import { ADDRESS_PREFIX } from "../address";
+import { tr } from "@/lib/i18n";
 
 /** Subset of the window.kastle API used here. */
 export interface KastleProvider {
@@ -86,7 +87,7 @@ export const usingKasetteWallet = () => typeof window !== "undefined" && (prefer
 export function requireKastle(): KastleProvider {
   const kastle = getKastle();
   if (!kastle) {
-    throw new KaspaError("NO_WALLET", "Aucun wallet dans ce navigateur.");
+    throw new KaspaError("NO_WALLET", tr("err.noWalletInThis"));
   }
   // The Kasette wallet asks nothing in another window.
   if (kastle === kasetteProvider) return withSpendLog(kastle);
@@ -100,7 +101,7 @@ export function requireKastle(): KastleProvider {
         // Five windows in fifteen minutes: suggest the on-device wallet.
         if (prop !== "connect") noteKastleSignature();
         const hint = setTimeout(() => {
-          toast({ kind: "info", title: "Kastle attend ta signature", body: "Si aucune fenêtre ne s'est ouverte, clique sur l'icône de l'extension Kastle dans ton navigateur." });
+          toast({ kind: "info", title: tr("err.kastleIsWaitingFor"), body: tr("err.ifNoWindowOpened") });
         }, KASTLE_HINT_MS);
         const call = Promise.resolve(value.apply(target, args)).finally(() => clearTimeout(hint));
         if (prop === "sendKaspa") return call.then((txId) => (logSpend(args, String(txId)), txId));
@@ -147,18 +148,18 @@ export async function connectKastle(): Promise<string> {
   } catch {
     connected = false;
   }
-  if (!connected) throw new KaspaError("USER_REJECTED", "Connexion annulée.");
+  if (!connected) throw new KaspaError("USER_REJECTED", tr("err.connectionCancelled"));
 
   try {
     if ((await kastle.getNetwork()) !== NETWORK) await kastle.switchNetwork(NETWORK);
   } catch {
-    throw new KaspaError("NETWORK", `Passe Kastle sur ${NETWORK} : Kasette n'utilise que ce réseau.`);
+    throw new KaspaError("NETWORK", tr("err.switchKastleToKasette", { a: NETWORK }));
   }
 
   // Final read: network and account must be valid together.
   const [network, account] = await Promise.all([kastle.getNetwork(), kastle.getAccount()]);
-  if (network !== NETWORK) throw new KaspaError("NETWORK", `Passe Kastle sur ${NETWORK} : Kasette n'utilise que ce réseau.`);
-  if (!account.address?.startsWith(`${ADDRESS_PREFIX}:`)) throw new KaspaError("NO_WALLET", `Aucun compte ${NETWORK} dans Kastle.`);
+  if (network !== NETWORK) throw new KaspaError("NETWORK", tr("err.switchKastleToKasette", { a: NETWORK }));
+  if (!account.address?.startsWith(`${ADDRESS_PREFIX}:`)) throw new KaspaError("NO_WALLET", tr("err.noAccountInKastle", { a: NETWORK }));
   return account.address;
 }
 
@@ -193,10 +194,10 @@ export function kastleSendError(e: unknown): KaspaError {
         : typeof (e as { message?: unknown } | null)?.message === "string"
           ? (e as { message: string }).message
           : "";
-  if (/no utxos|insufficient|not enough|balance/i.test(raw)) return new KaspaError("INSUFFICIENT_FUNDS", "Solde insuffisant : demande des KAS de test au faucet.");
-  if (/host not connected|not initialized/i.test(raw)) return new KaspaError("NO_WALLET", "Kastle s'est déconnecté : reconnecte ton compte.");
-  if (/batch/i.test(raw)) return new KaspaError("NETWORK", "Trop de petites sommes dans le wallet : regroupe-les dans Kastle, puis réessaie.");
-  if (/rejected transaction|not standard|under the required/i.test(raw)) return new KaspaError("NETWORK", `Transaction refusée par le réseau : ${raw.replace(/^.*?Rejected transaction \w+: /i, "").slice(0, 160)}`);
-  if (/reject|denied|cancel|refus|closed|user/i.test(raw) || raw === "") return new KaspaError("USER_REJECTED", "Transaction refusée dans Kastle.");
+  if (/no utxos|insufficient|not enough|balance/i.test(raw)) return new KaspaError("INSUFFICIENT_FUNDS", tr("err.notEnoughBalanceTop"));
+  if (/host not connected|not initialized/i.test(raw)) return new KaspaError("NO_WALLET", tr("err.kastleDisconnectedReconnectYour"));
+  if (/batch/i.test(raw)) return new KaspaError("NETWORK", tr("err.tooManySmallAmounts"));
+  if (/rejected transaction|not standard|under the required/i.test(raw)) return new KaspaError("NETWORK", tr("err.transactionRejectedByThe", { a: raw.replace(/^.*?Rejected transaction \w+: /i, "").slice(0, 160) }));
+  if (/reject|denied|cancel|refus|closed|user/i.test(raw) || raw === "") return new KaspaError("USER_REJECTED", tr("err.transactionRefusedInKastle"));
   return new KaspaError("NETWORK", `Envoi impossible : ${raw.slice(0, 160)}`);
 }

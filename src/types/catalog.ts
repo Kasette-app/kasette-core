@@ -58,6 +58,8 @@ export type Album = {
   originalTracks?: number;
   /** For an excerpt: page of the original release. */
   originalUrl?: string;
+  /** Lyrics document hosted on the nodes, when the artist provided one. */
+  lyricsUrl?: string;
 };
 
 export type Track = {
@@ -68,6 +70,8 @@ export type Track = {
   audioSrc?: string;
   /** The file at `audioSrc` is encrypted; the player asks the key gateway for its key. */
   encrypted?: boolean;
+  /** Lyrics of this track, hosted on the nodes (plain text). */
+  lyricsUrl?: string;
   /** Offered free by the artist: whole track without a subscription, in standard quality. */
   free?: boolean;
   /** Lighter copies of a better master (MP3 320, FLAC 16-bit), encrypted like it when `encrypted`. */
@@ -97,8 +101,10 @@ export type Track = {
 
 export type Playlist = {
   id: string;
+  /** In English; translations, when written, under `l10n` (see lib/i18n/content.ts). */
   title: string;
   description: string;
+  l10n?: Partial<Record<string, { title?: string; description?: string }>>;
   curator: string;
   featured: boolean;
   cover: CoverArt;

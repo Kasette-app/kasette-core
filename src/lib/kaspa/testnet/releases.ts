@@ -54,6 +54,8 @@ export type RegisteredTrack = {
   quality?: string;
   /** Integrated loudness of the master, LUFS (lib/audio/loudness.ts). */
   loudness?: number;
+  /** Lyrics of this track, hosted on the nodes (plain text). */
+  lyricsUrl?: string;
 };
 
 export type RegisteredRelease = {
@@ -73,6 +75,12 @@ export type RegisteredRelease = {
   proof?: ReleaseProof;
   /** A podcast episode rather than music: its show, and what the episode is about. */
   podcast?: Podcast;
+  /** The artist's own cover image, hosted on the nodes (`cv`); none: a generated cover. */
+  cover?: string;
+  /** Lyrics document hosted on the nodes (`ly`), plain text, one per release. */
+  lyricsUrl?: string;
+  /** Podcast episode transcript hosted on the nodes (`tx`), plain text. */
+  transcriptUrl?: string;
   /** False when the artist hid it: the chain keeps it, the catalogue no longer shows it. */
   visible?: boolean;
   /**
@@ -93,11 +101,84 @@ export type Podcast = {
   category: string;
   about: string;
   episode: string;
+  /** Transcript of the episode, hosted on the nodes (plain text). */
+  transcriptUrl?: string;
   /** Video of the episode (MP4), when it has one; the track's link is its audio. */
   video?: string;
   /** "derived" (own key, audio present) or "episode": the video is sealed and streamed. */
   videoEncrypted?: "derived" | "episode";
+  /** Show details: language (ISO 639-1), frequency, tags. */
+  language?: string;
+  frequency?: string;
+  showTags?: string[];
+  /** Episode details. */
+  season?: number;
+  chapters?: { start: number; title: string }[];
+  tags?: string[];
+  /** Listed from this time on (ms): a scheduled episode. */
+  publishAt?: number;
 };
+
+/**
+ * Optional podcast details, kept short in the payload: l language, q frequency,
+ * st show tags, s season, c chapters [start, title], tg tags, pa publishing
+ * time (ms). The transcript is the release's own (`tx`). Absent from older registrations. The
+ * show's cover is the release's own (`cv`), as for music.
+ */
+type PodcastExtra = {
+  l?: string;
+  q?: string;
+  st?: string[];
+  s?: number;
+  c?: [number, string][];
+  tg?: string[];
+  pa?: number;
+};
+
+const tagList = (tags: unknown, max: number) =>
+  Array.isArray(tags)
+    ? tags
+        .filter((x): x is string => typeof x === "string" && x.trim() !== "")
+        .map((x) => x.trim().slice(0, 30))
+        .slice(0, max)
+    : [];
+
+export function podcastExtra(p: Podcast): PodcastExtra | null {
+  const x: PodcastExtra = {
+    ...(p.language && { l: p.language.slice(0, 5) }),
+    ...(p.frequency && { q: p.frequency.slice(0, 10) }),
+    ...(p.showTags?.length && { st: tagList(p.showTags, 8) }),
+    ...(p.season && p.season > 0 && { s: Math.min(999, Math.round(p.season)) }),
+    ...(p.chapters?.length && {
+      c: p.chapters.slice(0, 40).map((c) => [Math.max(0, Math.round(c.start)), c.title.slice(0, 80)] as [number, string]),
+    }),
+    ...(p.tags?.length && { tg: tagList(p.tags, 8) }),
+    ...(p.publishAt && { pa: Math.round(p.publishAt) }),
+  };
+  return Object.keys(x).length ? x : null;
+}
+
+export function readPodcastExtra(x: PodcastExtra | undefined, publicUrl: (u: string) => string | undefined): Partial<Podcast> {
+  if (!x || typeof x !== "object") return {};
+  const chapters = Array.isArray(x.c)
+    ? x.c
+        .filter((c) => Array.isArray(c) && typeof c[0] === "number" && typeof c[1] === "string")
+        .map(([start, title]) => ({ start: Math.max(0, start), title: title.slice(0, 80) }))
+        .sort((a, b) => a.start - b.start)
+        .slice(0, 40)
+    : [];
+  const showTags = tagList(x.st, 8);
+  const tags = tagList(x.tg, 8);
+  return {
+    ...(typeof x.l === "string" && /^[a-z]{2}$/.test(x.l) && { language: x.l }),
+    ...(typeof x.q === "string" && { frequency: x.q }),
+    ...(showTags.length && { showTags }),
+    ...(typeof x.s === "number" && x.s > 0 && { season: Math.round(x.s) }),
+    ...(chapters.length && { chapters }),
+    ...(tags.length && { tags }),
+    ...(typeof x.pa === "number" && x.pa > 0 && { publishAt: x.pa }),
+  };
+}
 
 type ApiTx = {
   transaction_id: string;
@@ -131,6 +212,12 @@ export async function registerRelease(r: {
   podcast?: Podcast;
   /** Offered for free by the artist: no subscription needed, no payout on its listens. */
   free?: boolean;
+  /** Link of the cover image sent to the nodes. */
+  cover?: string;
+  /** Link of the lyrics text sent to the nodes, per track index (plain UTF-8). */
+  lyricsUrls?: Record<string, string>;
+  /** Link of the podcast episode transcript sent to the nodes (plain UTF-8). */
+  transcriptUrl?: string;
 }): Promise<string> {
   const body = JSON.stringify({
     t: r.title.slice(0, 120),
@@ -138,6 +225,9 @@ export async function registerRelease(r: {
     g: r.genre,
     rt: r.requiredTier,
     ...(r.free && { f: 1 }),
+    ...(r.cover && { cv: r.cover }),
+    ...(r.lyricsUrls && Object.keys(r.lyricsUrls).length > 0 && { ly: r.lyricsUrls }),
+    ...(r.transcriptUrl && { tx: r.transcriptUrl }),
     tr: r.tracks
       .slice(0, 40)
       .map((t) => [
@@ -167,6 +257,7 @@ export async function registerRelease(r: {
       ed: r.podcast.episode.slice(0, 1000),
       ...(r.podcast.video && { vd: r.podcast.video }),
       ...(r.podcast.videoEncrypted && { vx: r.podcast.videoEncrypted === "derived" ? 1 : 2 }),
+      ...(podcastExtra(r.podcast) && { px: podcastExtra(r.podcast) }),
     }),
   });
   try {
@@ -187,13 +278,16 @@ export async function registerRelease(r: {
  */
 export async function editRelease(
   releaseTxId: string,
-  patch: { title?: string; genre?: string; visible?: boolean },
+  patch: { title?: string; genre?: string; visible?: boolean; cover?: string; lyricsUrls?: Record<string, string>; transcriptUrl?: string },
 ): Promise<string> {
   const body = JSON.stringify({
     r: releaseTxId,
     ...(patch.title !== undefined && { t: patch.title.trim().slice(0, 120) }),
     ...(patch.genre !== undefined && { g: patch.genre.trim().slice(0, 40) }),
     ...(patch.visible !== undefined && { v: patch.visible ? 1 : 0 }),
+    ...(patch.cover !== undefined && { cv: patch.cover }),
+    ...(patch.lyricsUrls && Object.keys(patch.lyricsUrls).length > 0 && { ly: patch.lyricsUrls }),
+    ...(patch.transcriptUrl !== undefined && { tx: patch.transcriptUrl }),
   });
   try {
     const txId = await requireKastle().sendKaspa(TREASURY_ADDRESS, SOMPI, { payload: toHex(EDIT + body) });
@@ -214,8 +308,14 @@ const RELEASES_SINCE = Date.parse(process.env.NEXT_PUBLIC_KASETTE_RELEASES_SINCE
 
 export async function listReleases(): Promise<RegisteredRelease[]> {
   const out: RegisteredRelease[] = [];
-  const edits = new Map<string, { at: number; from: string; t?: string; g?: string; v?: number }>();
-  for (const tx of await fullTransactions<ApiTx>(TREASURY_ADDRESS)) {
+  const edits = new Map<string, { at: number; from: string; t?: string; g?: string; v?: number; cv?: string; ly?: Record<string, string>; tx?: string }>();
+  // Only what a release needs, kept a minute: the catalogue no longer waits
+  // for every transaction field on each page.
+  const txs = await fullTransactions<ApiTx>(TREASURY_ADDRESS, {
+    fields: ["transaction_id", "payload", "is_accepted", "block_time", "accepting_block_time", "inputs"],
+    ttlMs: 60_000,
+  });
+  for (const tx of txs) {
     const t = text(tx.payload);
     const from = tx.inputs?.[0]?.previous_outpoint_address;
     if (!tx.is_accepted || !t || !from) continue;
@@ -223,11 +323,15 @@ export async function listReleases(): Promise<RegisteredRelease[]> {
     // A signed edit applies over the registration, whichever came first.
     if (t.startsWith(EDIT)) {
       try {
-        const j = JSON.parse(t.slice(EDIT.length)) as { r?: string; t?: string; g?: string; v?: number };
+        const j = JSON.parse(t.slice(EDIT.length)) as { r?: string; t?: string; g?: string; v?: number; cv?: string; ly?: Record<string, string>; tx?: string };
         if (!j.r || !/^[0-9a-f]{64}$/.test(j.r)) continue;
         const at = tx.accepting_block_time ?? tx.block_time ?? 0;
         const prev = edits.get(j.r);
-        if (!prev || at >= prev.at) edits.set(j.r, { at, from, ...j });
+        // Each edit changes only what it names: a newer one adds to the older
+        // ones from the same account (a new cover keeps an earlier new title).
+        if (!prev || prev.from !== from) edits.set(j.r, { at, from, ...j });
+        else if (at >= prev.at) edits.set(j.r, { ...prev, ...j, at, from });
+        else edits.set(j.r, { ...j, ...prev });
       } catch {}
       continue;
     }
@@ -251,6 +355,10 @@ export async function listReleases(): Promise<RegisteredRelease[]> {
         ed?: string;
         vd?: string;
         vx?: number;
+        cv?: string;
+        px?: PodcastExtra;
+        ly?: string | Record<string, string>;
+        tx?: string;
       };
       const publicUrl = (u: string) => (PUBLIC_AUDIO_RE.test(u) ? u : undefined);
       const splits = (j.sp ?? [])
@@ -273,21 +381,33 @@ export async function listReleases(): Promise<RegisteredRelease[]> {
         artists: j.a ?? [],
         genre: j.g,
         requiredTier: j.rt,
-        tracks: (j.tr ?? []).map(([title, duration, isrc, url, enc, std, quality, hifi, lufs]) => ({
-          title,
-          duration: Number(duration) || 0,
-          isrc: isrc || undefined,
-          url: publicUrl(url),
-          ...(enc === 1 && { encrypted: true }),
-          ...(std && publicUrl(std) && { standardUrl: publicUrl(std) }),
-          ...(hifi && publicUrl(hifi) && { hifiUrl: publicUrl(hifi) }),
-          ...(typeof lufs === "number" && lufs > -70 && lufs < 10 && { loudness: lufs }),
-          ...(quality && { quality }),
-        })),
+        tracks: (j.tr ?? []).map(([title, duration, isrc, url, enc, std, quality, hifi, lufs], i) => {
+          const lyricsUrl =
+            typeof j.ly === "string"
+              ? undefined
+              : j.ly && typeof j.ly[String(i)] === "string"
+                ? publicUrl(j.ly[String(i)]!)
+                : undefined;
+          return {
+            title,
+            duration: Number(duration) || 0,
+            isrc: isrc || undefined,
+            url: publicUrl(url),
+            ...(enc === 1 && { encrypted: true }),
+            ...(std && publicUrl(std) && { standardUrl: publicUrl(std) }),
+            ...(hifi && publicUrl(hifi) && { hifiUrl: publicUrl(hifi) }),
+            ...(typeof lufs === "number" && lufs > -70 && lufs < 10 && { loudness: lufs }),
+            ...(quality && { quality }),
+            ...(lyricsUrl && { lyricsUrl }),
+          };
+        }),
         splits,
         isrcs: j.is ?? [],
         proof,
         ...(j.f === 1 && { free: true }),
+        ...(j.cv && publicUrl(j.cv) && { cover: publicUrl(j.cv) }),
+        ...(j.ly && typeof j.ly === "string" && publicUrl(j.ly) && { lyricsUrl: publicUrl(j.ly) }),
+        ...(j.tx && publicUrl(j.tx) && { transcriptUrl: publicUrl(j.tx) }),
         ...(j.k === "ep" &&
           j.sh?.[0] && {
             podcast: {
@@ -295,8 +415,10 @@ export async function listReleases(): Promise<RegisteredRelease[]> {
               category: j.sh[1] ?? "",
               about: j.sh[2] ?? "",
               episode: j.ed ?? "",
+              ...(j.tx && publicUrl(j.tx) && { transcriptUrl: publicUrl(j.tx) }),
               ...(j.vd && publicUrl(j.vd) && { video: publicUrl(j.vd) }),
               ...((j.vx === 1 || j.vx === 2) && { videoEncrypted: j.vx === 1 ? ("derived" as const) : ("episode" as const) }),
+              ...readPodcastExtra(j.px, publicUrl),
             },
           }),
       });
@@ -310,6 +432,17 @@ export async function listReleases(): Promise<RegisteredRelease[]> {
     if (e.t) r.title = e.t.slice(0, 120);
     if (e.g) r.genre = e.g;
     if (e.v !== undefined) r.visible = e.v !== 0;
+    if (e.cv && PUBLIC_AUDIO_RE.test(e.cv)) r.cover = e.cv;
+    if (e.ly) {
+      for (const [i, url] of Object.entries(e.ly)) {
+        const track = r.tracks[Number(i)];
+        if (track && typeof url === "string" && PUBLIC_AUDIO_RE.test(url)) track.lyricsUrl = url;
+      }
+    }
+    if (e.tx && PUBLIC_AUDIO_RE.test(e.tx)) {
+      r.transcriptUrl = e.tx;
+      if (r.podcast) r.podcast.transcriptUrl = e.tx;
+    }
   }
   return out.sort((a, b) => b.at - a.at);
 }

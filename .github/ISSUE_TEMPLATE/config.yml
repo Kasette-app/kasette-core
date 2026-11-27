@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security report (private)
+    url: https://github.com/Kasette-app/kasette-core/security/advisories/new
+    about: Never report a vulnerability in a public issue. SECURITY.md explains what to include.
+  - name: Report a release, a credit or a removal
+    url: https://kasette.app/comite/#signaler
+    about: Broken release, wrong credits, removal request — handled by the listening committee.
+  - name: Email
+    url: mailto:Kasette.app@proton.me
+    about: Anything else, including press and partnerships.

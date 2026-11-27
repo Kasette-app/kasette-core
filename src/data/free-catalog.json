@@ -1,0 +1,1506 @@
+{
+  "licenses": {
+    "CC-BY-4.0": {
+      "label": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "PD": {
+      "label": "Domaine public",
+      "url": "https://creativecommons.org/publicdomain/mark/1.0/"
+    },
+    "CC0": {
+      "label": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "CC-BY-3.0": {
+      "label": "CC BY 3.0",
+      "url": "https://creativecommons.org/licenses/by/3.0/"
+    },
+    "CC-BY-2.5": {
+      "label": "CC BY 2.5",
+      "url": "https://creativecommons.org/licenses/by/2.5/"
+    }
+  },
+  "artists": [
+    {
+      "id": "ar-kevin-macleod",
+      "name": "Kevin MacLeod",
+      "bio": "Compositeur américain dont des milliers de morceaux sont libres de droits sous licence CC BY. Une sélection électro et ambient pour Kasette.",
+      "country": "États-Unis",
+      "genres": [
+        "ambient",
+        "techno"
+      ],
+      "followers": 0,
+      "verified": false,
+      "wallet": "",
+      "cover": {
+        "hue": 200,
+        "pattern": "noise"
+      },
+      "external": {
+        "source": "incompetech.com",
+        "url": "https://incompetech.com/"
+      }
+    },
+    {
+      "id": "ar-shimmerskin",
+      "name": "Shimmerskin",
+      "bio": "Électronique et ambient publiés sur Free Music Archive sous licence CC BY, « libres pour tout usage ».",
+      "country": "",
+      "genres": [
+        "ambient",
+        "glitch"
+      ],
+      "followers": 0,
+      "verified": false,
+      "wallet": "",
+      "cover": {
+        "hue": 185,
+        "pattern": "noise",
+        "image": "/covers/shimmerskin-cc-by.webp",
+        "source": "https://freemusicarchive.org/music/shimmerskin/cc-by-free-to-use-for-anything-2/"
+      },
+      "external": {
+        "source": "Free Music Archive",
+        "url": "https://freemusicarchive.org/music/shimmerskin/"
+      }
+    },
+    {
+      "id": "ar-mrsmith",
+      "name": "Mr Smith",
+      "bio": "Rock instrumental à guitares, publié sur Free Music Archive sous licence CC BY.",
+      "country": "",
+      "genres": [
+        "rock"
+      ],
+      "followers": 0,
+      "verified": false,
+      "wallet": "",
+      "cover": {
+        "hue": 15,
+        "pattern": "grid",
+        "image": "/covers/mrsmith-synchromatic.webp",
+        "source": "https://freemusicarchive.org/music/mr-smith/synchromatic/"
+      },
+      "external": {
+        "source": "Free Music Archive",
+        "url": "https://freemusicarchive.org/music/mr-smith/"
+      }
+    },
+    {
+      "id": "ar-ketsa",
+      "name": "Ketsa",
+      "bio": "Hip-hop instrumental et beats soul, publiés sur Free Music Archive sous licence CC BY.",
+      "country": "",
+      "genres": [
+        "hip-hop"
+      ],
+      "followers": 0,
+      "verified": false,
+      "wallet": "",
+      "cover": {
+        "hue": 43,
+        "pattern": "orbit",
+        "image": "/covers/ketsa-vintage-modernity.webp",
+        "source": "https://freemusicarchive.org/music/Ketsa/vintage-modernity/"
+      },
+      "external": {
+        "source": "Free Music Archive",
+        "url": "https://freemusicarchive.org/music/Ketsa/"
+      }
+    },
+    {
+      "id": "ar-holizna",
+      "name": "HoliznaCC0",
+      "bio": "Beats lo-fi et hip-hop versés dans le domaine public (CC0) sur Free Music Archive.",
+      "country": "",
+      "genres": [
+        "hip-hop"
+      ],
+      "followers": 0,
+      "verified": false,
+      "wallet": "",
+      "cover": {
+        "hue": 20,
+        "pattern": "rings"
+      },
+      "external": {
+        "source": "Free Music Archive",
+        "url": "https://freemusicarchive.org/music/holiznacc0/"
+      }
+    },
+    {
+      "id": "ar-lopkerjo",
+      "name": "Lopkerjo",
+      "bio": "Jazz et blues joués à l’ancienne, publiés sur Free Music Archive sous licence CC BY.",
+      "country": "",
+      "genres": [
+        "jazz"
+      ],
+      "followers": 0,
+      "verified": false,
+      "wallet": "",
+      "cover": {
+        "hue": 99,
+        "pattern": "noise",
+        "image": "/covers/lopkerjo-cellphone-roadkill-blues.webp",
+        "source": "https://freemusicarchive.org/music/john-lopker/cellphone-roadkill-blues/"
+      },
+      "external": {
+        "source": "Free Music Archive",
+        "url": "https://freemusicarchive.org/music/john-lopker/"
+      }
+    },
+    {
+      "id": "ar-alexmorgan",
+      "name": "Alex Morgan",
+      "bio": "Jazz hard bop et ambiances de club tard le soir, sur Free Music Archive sous licence CC BY.",
+      "country": "",
+      "genres": [
+        "jazz"
+      ],
+      "followers": 0,
+      "verified": false,
+      "wallet": "",
+      "cover": {
+        "hue": 127,
+        "pattern": "wave",
+        "image": "/covers/alexmorgan-moods-atmospheres-vol-4.webp",
+        "source": "https://freemusicarchive.org/music/alex-morgan/moods-atmospheres-vol-4/"
+      },
+      "external": {
+        "source": "Free Music Archive",
+        "url": "https://freemusicarchive.org/music/alex-morgan/"
+      }
+    },
+    {
+      "id": "ar-loboloco",
+      "name": "Lobo Loco",
+      "bio": "Folk et country acoustiques, faits sans IA, publiés sur Free Music Archive sous licence CC BY.",
+      "country": "",
+      "genres": [
+        "folk"
+      ],
+      "followers": 0,
+      "verified": false,
+      "wallet": "",
+      "cover": {
+        "hue": 183,
+        "pattern": "orbit",
+        "image": "/covers/loboloco-not-uncredibble-perfect-no-ai.webp",
+        "source": "https://freemusicarchive.org/music/Lobo_Loco/not-uncredibble-perfect-no-ai/"
+      },
+      "external": {
+        "source": "Free Music Archive",
+        "url": "https://freemusicarchive.org/music/Lobo_Loco/"
+      }
+    },
+    {
+      "id": "ar-soularflair",
+      "name": "Soularflair",
+      "bio": "Piano solo mélancolique, « libre pour tout usage » sous licence CC BY sur Free Music Archive.",
+      "country": "",
+      "genres": [
+        "classical"
+      ],
+      "followers": 0,
+      "verified": false,
+      "wallet": "",
+      "cover": {
+        "hue": 211,
+        "pattern": "bars",
+        "image": "/covers/soularflair-cc-by-free-to-use-for-anything-1.webp",
+        "source": "https://freemusicarchive.org/music/Soularflair/cc-by-free-to-use-for-anything-1/"
+      },
+      "external": {
+        "source": "Free Music Archive",
+        "url": "https://freemusicarchive.org/music/Soularflair/"
+      }
+    },
+    {
+      "id": "ar-pamelayuen",
+      "name": "Pamela Yuen",
+      "bio": "Musique orchestrale et cinématographique, publiée sur Free Music Archive sous licence CC BY.",
+      "country": "",
+      "genres": [
+        "classical"
+      ],
+      "followers": 0,
+      "verified": false,
+      "wallet": "",
+      "cover": {
+        "hue": 239,
+        "pattern": "noise",
+        "image": "/covers/pamelayuen-cinematic-orchestral-hybrid.webp",
+        "source": "https://freemusicarchive.org/music/pamela-yuen/cinematic-orchestral-hybrid/"
+      },
+      "external": {
+        "source": "Free Music Archive",
+        "url": "https://freemusicarchive.org/music/pamela-yuen/"
+      }
+    },
+    {
+      "id": "ar-legacyalli",
+      "name": "legacyAlli",
+      "bio": "Soul et R&B instrumental, publiés sur Free Music Archive sous licence CC BY.",
+      "country": "",
+      "genres": [
+        "soul"
+      ],
+      "followers": 0,
+      "verified": false,
+      "wallet": "",
+      "cover": {
+        "hue": 267,
+        "pattern": "wave",
+        "image": "/covers/legacyalli-legacyalli-2026.webp",
+        "source": "https://freemusicarchive.org/music/legacyalli/legacyalli-2026/"
+      },
+      "external": {
+        "source": "Free Music Archive",
+        "url": "https://freemusicarchive.org/music/legacyalli/"
+      }
+    },
+    {
+      "id": "ar-orchestraman",
+      "name": "Orchestraman",
+      "bio": "Synthpop entraînante, publiée sur Free Music Archive sous licence CC BY.",
+      "country": "",
+      "genres": [
+        "pop"
+      ],
+      "followers": 0,
+      "verified": false,
+      "wallet": "",
+      "cover": {
+        "hue": 295,
+        "pattern": "grid",
+        "image": "/covers/orchestraman-synthpop-background.webp",
+        "source": "https://freemusicarchive.org/music/orchestraman/synthpop-background/"
+      },
+      "external": {
+        "source": "Free Music Archive",
+        "url": "https://freemusicarchive.org/music/orchestraman/"
+      }
+    },
+    {
+      "id": "ar-zahir",
+      "name": "Zahir",
+      "bio": "Musiques du monde aux couleurs indiennes et orientales, sur Free Music Archive sous licence CC BY.",
+      "country": "",
+      "genres": [
+        "world"
+      ],
+      "followers": 0,
+      "verified": false,
+      "wallet": "",
+      "cover": {
+        "hue": 323,
+        "pattern": "orbit",
+        "image": "/covers/zahir-music-of-the-gods.webp",
+        "source": "https://freemusicarchive.org/music/zahir/music-of-the-gods/"
+      },
+      "external": {
+        "source": "Free Music Archive",
+        "url": "https://freemusicarchive.org/music/zahir/"
+      }
+    },
+    {
+      "id": "ar-marklingard",
+      "name": "Mark Lingard",
+      "bio": "Électronique expérimentale, publiée sur Free Music Archive sous licence CC BY.",
+      "country": "",
+      "genres": [
+        "electro"
+      ],
+      "followers": 0,
+      "verified": false,
+      "wallet": "",
+      "cover": {
+        "hue": 351,
+        "pattern": "bars",
+        "image": "/covers/marklingard-misfit-4.webp",
+        "source": "https://freemusicarchive.org/music/mark-lingard/misfit-4/"
+      },
+      "external": {
+        "source": "Free Music Archive",
+        "url": "https://freemusicarchive.org/music/mark-lingard/"
+      }
+    },
+    {
+      "id": "ar-ccm-ivan-chew",
+      "name": "Ivan Chew",
+      "bio": "Chanson pop avec voix, partagée sous licence CC BY 3.0 sur ccMixter.",
+      "country": "",
+      "genres": [
+        "pop"
+      ],
+      "followers": 0,
+      "verified": false,
+      "wallet": "",
+      "cover": {
+        "hue": 20,
+        "pattern": "grid"
+      },
+      "external": {
+        "source": "ccMixter",
+        "url": "https://ccmixter.org/people/ramblinglibrarian"
+      }
+    },
+    {
+      "id": "ar-ccm-calling-sister-midnight",
+      "name": "Calling Sister Midnight",
+      "bio": "Chanson jazz avec voix, partagée sous licence CC BY 2.5 sur ccMixter.",
+      "country": "",
+      "genres": [
+        "jazz"
+      ],
+      "followers": 0,
+      "verified": false,
+      "wallet": "",
+      "cover": {
+        "hue": 49,
+        "pattern": "bars"
+      },
+      "external": {
+        "source": "ccMixter",
+        "url": "https://ccmixter.org/people/romancito"
+      }
+    },
+    {
+      "id": "ar-ccm-sackjo22",
+      "name": "SackJo22",
+      "bio": "Chanson chill avec voix, partagée sous licence CC BY 3.0 sur ccMixter.",
+      "country": "",
+      "genres": [
+        "ambient"
+      ],
+      "followers": 0,
+      "verified": false,
+      "wallet": "",
+      "cover": {
+        "hue": 78,
+        "pattern": "wave"
+      },
+      "external": {
+        "source": "ccMixter",
+        "url": "https://ccmixter.org/people/SackJo22"
+      }
+    },
+    {
+      "id": "ar-ccm-benjamin-orth",
+      "name": "Benjamin Orth",
+      "bio": "Chanson pop avec voix, partagée sous licence CC BY 3.0 sur ccMixter.",
+      "country": "",
+      "genres": [
+        "pop"
+      ],
+      "followers": 0,
+      "verified": false,
+      "wallet": "",
+      "cover": {
+        "hue": 107,
+        "pattern": "orbit"
+      },
+      "external": {
+        "source": "ccMixter",
+        "url": "https://ccmixter.org/people/Benjamin_Orth"
+      }
+    },
+    {
+      "id": "ar-ccm-alex",
+      "name": "Alex",
+      "bio": "Chanson hip-hop avec voix, partagée sous licence CC BY 3.0 sur ccMixter.",
+      "country": "",
+      "genres": [
+        "hip-hop"
+      ],
+      "followers": 0,
+      "verified": false,
+      "wallet": "",
+      "cover": {
+        "hue": 136,
+        "pattern": "noise"
+      },
+      "external": {
+        "source": "ccMixter",
+        "url": "https://ccmixter.org/people/AlexBeroza"
+      }
+    },
+    {
+      "id": "ar-ccm-steven-m-bryant",
+      "name": "Steven M Bryant",
+      "bio": "Chanson rock avec voix, partagée sous licence CC BY 3.0 sur ccMixter.",
+      "country": "",
+      "genres": [
+        "rock"
+      ],
+      "followers": 0,
+      "verified": false,
+      "wallet": "",
+      "cover": {
+        "hue": 165,
+        "pattern": "rings"
+      },
+      "external": {
+        "source": "ccMixter",
+        "url": "https://ccmixter.org/people/stevieb357"
+      }
+    },
+    {
+      "id": "ar-ccm-ghost-k-ghost-kollective",
+      "name": "Ghost_k (Ghost Kollective)",
+      "bio": "Chanson trip-hop avec voix, partagée sous licence CC BY 3.0 sur ccMixter.",
+      "country": "",
+      "genres": [
+        "electro"
+      ],
+      "followers": 0,
+      "verified": false,
+      "wallet": "",
+      "cover": {
+        "hue": 194,
+        "pattern": "grid"
+      },
+      "external": {
+        "source": "ccMixter",
+        "url": "https://ccmixter.org/people/Ghost_k"
+      }
+    },
+    {
+      "id": "ar-ccm-bocrew",
+      "name": "BOCrew",
+      "bio": "Soul électro chantée depuis Paris, partagée sous licence CC BY 3.0 sur ccMixter.",
+      "country": "",
+      "genres": [
+        "soul"
+      ],
+      "followers": 0,
+      "verified": false,
+      "wallet": "",
+      "cover": {
+        "hue": 223,
+        "pattern": "bars"
+      },
+      "external": {
+        "source": "ccMixter",
+        "url": "https://ccmixter.org/people/BOCrew"
+      }
+    },
+    {
+      "id": "ar-ccm-zutsuri",
+      "name": "Zutsuri",
+      "bio": "Chanson trip-hop avec voix, partagée sous licence CC BY 3.0 sur ccMixter.",
+      "country": "",
+      "genres": [
+        "electro"
+      ],
+      "followers": 0,
+      "verified": false,
+      "wallet": "",
+      "cover": {
+        "hue": 252,
+        "pattern": "wave"
+      },
+      "external": {
+        "source": "ccMixter",
+        "url": "https://ccmixter.org/people/Zutsuri"
+      }
+    },
+    {
+      "id": "ar-ccm-kara-square",
+      "name": "Kara Square",
+      "bio": "Chanson folk avec voix, partagée sous licence CC BY 3.0 sur ccMixter.",
+      "country": "",
+      "genres": [
+        "folk"
+      ],
+      "followers": 0,
+      "verified": false,
+      "wallet": "",
+      "cover": {
+        "hue": 281,
+        "pattern": "orbit"
+      },
+      "external": {
+        "source": "ccMixter",
+        "url": "https://ccmixter.org/people/mindmapthat"
+      }
+    },
+    {
+      "id": "ar-ccm-down-with-ben",
+      "name": "Down With Ben",
+      "bio": "Chanson folk avec voix, partagée sous licence CC BY 3.0 sur ccMixter.",
+      "country": "",
+      "genres": [
+        "folk"
+      ],
+      "followers": 0,
+      "verified": false,
+      "wallet": "",
+      "cover": {
+        "hue": 310,
+        "pattern": "noise"
+      },
+      "external": {
+        "source": "ccMixter",
+        "url": "https://ccmixter.org/people/cuajitoben"
+      }
+    },
+    {
+      "id": "ar-ccm-stefan-kartenberg",
+      "name": "Stefan Kartenberg",
+      "bio": "Chanson folk avec voix, partagée sous licence CC BY 3.0 sur ccMixter.",
+      "country": "",
+      "genres": [
+        "folk"
+      ],
+      "followers": 0,
+      "verified": false,
+      "wallet": "",
+      "cover": {
+        "hue": 339,
+        "pattern": "rings"
+      },
+      "external": {
+        "source": "ccMixter",
+        "url": "https://ccmixter.org/people/JeffSpeed68"
+      }
+    }
+  ],
+  "albums": [
+    {
+      "id": "al-kevin-macleod-selection",
+      "title": "Sélection incompetech",
+      "artistId": "ar-kevin-macleod",
+      "kind": "album",
+      "year": 2026,
+      "cover": {
+        "hue": 190,
+        "pattern": "noise"
+      },
+      "trackIds": [
+        "tr-km-digital-lemonade",
+        "tr-km-deep-haze",
+        "tr-km-ether-vox",
+        "tr-km-dark-fog",
+        "tr-km-darkling",
+        "tr-km-floating-cities",
+        "tr-km-voltaic",
+        "tr-km-ice-flow",
+        "tr-km-wallpaper"
+      ]
+    },
+    {
+      "id": "al-shimmerskin-cc-by",
+      "title": "CC BY: Free to Use for Anything",
+      "artistId": "ar-shimmerskin",
+      "kind": "ep",
+      "year": 2026,
+      "cover": {
+        "hue": 185,
+        "pattern": "wave",
+        "image": "/covers/shimmerskin-cc-by.webp",
+        "source": "https://freemusicarchive.org/music/shimmerskin/cc-by-free-to-use-for-anything-2/"
+      },
+      "trackIds": [
+        "tr-ss-winterhead",
+        "tr-ss-coldspace",
+        "tr-ss-shadowmerge",
+        "tr-ss-mellowblind",
+        "tr-ss-tempersun"
+      ]
+    },
+    {
+      "id": "al-mrsmith-synchromatic",
+      "title": "Synchromatic",
+      "artistId": "ar-mrsmith",
+      "kind": "excerpt",
+      "year": 2026,
+      "cover": {
+        "hue": 55,
+        "pattern": "bars",
+        "image": "/covers/mrsmith-synchromatic.webp",
+        "source": "https://freemusicarchive.org/music/mr-smith/synchromatic/"
+      },
+      "trackIds": [
+        "tr-mrsmith-full-stop"
+      ],
+      "originalTracks": 86,
+      "originalUrl": "https://freemusicarchive.org/music/mr-smith/synchromatic/"
+    },
+    {
+      "id": "al-ketsa-vintage-modernity",
+      "title": "Vintage Modernity",
+      "artistId": "ar-ketsa",
+      "kind": "excerpt",
+      "year": 2026,
+      "cover": {
+        "hue": 83,
+        "pattern": "noise",
+        "image": "/covers/ketsa-vintage-modernity.webp",
+        "source": "https://freemusicarchive.org/music/Ketsa/vintage-modernity/"
+      },
+      "trackIds": [
+        "tr-ketsa-happy-soul"
+      ],
+      "originalTracks": 8,
+      "originalUrl": "https://freemusicarchive.org/music/Ketsa/vintage-modernity/"
+    },
+    {
+      "id": "al-holizna-orphaned-media-pt-2",
+      "title": "Orphaned Media PT 2",
+      "artistId": "ar-holizna",
+      "kind": "excerpt",
+      "year": 2026,
+      "cover": {
+        "hue": 20,
+        "pattern": "orbit"
+      },
+      "trackIds": [
+        "tr-holizna-italian-opera"
+      ],
+      "originalTracks": 8,
+      "originalUrl": "https://freemusicarchive.org/music/holiznacc0/orphaned-media-pt-2/"
+    },
+    {
+      "id": "al-lopkerjo-cellphone-roadkill-blues",
+      "title": "Cellphone Roadkill Blues",
+      "artistId": "ar-lopkerjo",
+      "kind": "excerpt",
+      "year": 2026,
+      "cover": {
+        "hue": 139,
+        "pattern": "grid",
+        "image": "/covers/lopkerjo-cellphone-roadkill-blues.webp",
+        "source": "https://freemusicarchive.org/music/john-lopker/cellphone-roadkill-blues/"
+      },
+      "trackIds": [
+        "tr-lopkerjo-maybe-today-blues"
+      ],
+      "originalTracks": 5,
+      "originalUrl": "https://freemusicarchive.org/music/john-lopker/cellphone-roadkill-blues/"
+    },
+    {
+      "id": "al-alexmorgan-moods-atmospheres-vol-4",
+      "title": "Moods & Atmospheres, Vol. 4",
+      "artistId": "ar-alexmorgan",
+      "kind": "excerpt",
+      "year": 2026,
+      "cover": {
+        "hue": 167,
+        "pattern": "orbit",
+        "image": "/covers/alexmorgan-moods-atmospheres-vol-4.webp",
+        "source": "https://freemusicarchive.org/music/alex-morgan/moods-atmospheres-vol-4/"
+      },
+      "trackIds": [
+        "tr-alexmorgan-hard-bop"
+      ],
+      "originalTracks": 12,
+      "originalUrl": "https://freemusicarchive.org/music/alex-morgan/moods-atmospheres-vol-4/"
+    },
+    {
+      "id": "al-loboloco-not-uncredibble-perfect-no-ai",
+      "title": "Not Uncredibble Perfect, No AI",
+      "artistId": "ar-loboloco",
+      "kind": "excerpt",
+      "year": 2026,
+      "cover": {
+        "hue": 223,
+        "pattern": "noise",
+        "image": "/covers/loboloco-not-uncredibble-perfect-no-ai.webp",
+        "source": "https://freemusicarchive.org/music/Lobo_Loco/not-uncredibble-perfect-no-ai/"
+      },
+      "trackIds": [
+        "tr-loboloco-valley-of-miracles"
+      ],
+      "originalTracks": 13,
+      "originalUrl": "https://freemusicarchive.org/music/Lobo_Loco/not-uncredibble-perfect-no-ai/"
+    },
+    {
+      "id": "al-soularflair-cc-by-free-to-use-for-anything-1",
+      "title": "CC-BY Free to Use for Anything",
+      "artistId": "ar-soularflair",
+      "kind": "excerpt",
+      "year": 2026,
+      "cover": {
+        "hue": 251,
+        "pattern": "wave",
+        "image": "/covers/soularflair-cc-by-free-to-use-for-anything-1.webp",
+        "source": "https://freemusicarchive.org/music/Soularflair/cc-by-free-to-use-for-anything-1/"
+      },
+      "trackIds": [
+        "tr-soularflair-everything-wasted"
+      ],
+      "originalTracks": 153,
+      "originalUrl": "https://freemusicarchive.org/music/Soularflair/cc-by-free-to-use-for-anything-1/"
+    },
+    {
+      "id": "al-pamelayuen-cinematic-orchestral-hybrid",
+      "title": "Cinematic Orchestral Hybrid",
+      "artistId": "ar-pamelayuen",
+      "kind": "excerpt",
+      "year": 2026,
+      "cover": {
+        "hue": 279,
+        "pattern": "grid",
+        "image": "/covers/pamelayuen-cinematic-orchestral-hybrid.webp",
+        "source": "https://freemusicarchive.org/music/pamela-yuen/cinematic-orchestral-hybrid/"
+      },
+      "trackIds": [
+        "tr-pamelayuen-quiet-years"
+      ],
+      "originalTracks": 12,
+      "originalUrl": "https://freemusicarchive.org/music/pamela-yuen/cinematic-orchestral-hybrid/"
+    },
+    {
+      "id": "al-legacyalli-legacyalli-2026",
+      "title": "legacyAlli 2026",
+      "artistId": "ar-legacyalli",
+      "kind": "excerpt",
+      "year": 2026,
+      "cover": {
+        "hue": 307,
+        "pattern": "orbit",
+        "image": "/covers/legacyalli-legacyalli-2026.webp",
+        "source": "https://freemusicarchive.org/music/legacyalli/legacyalli-2026/"
+      },
+      "trackIds": [
+        "tr-legacyalli-kalamazoozin"
+      ],
+      "originalTracks": 30,
+      "originalUrl": "https://freemusicarchive.org/music/legacyalli/legacyalli-2026/"
+    },
+    {
+      "id": "al-orchestraman-synthpop-background",
+      "title": "Synthpop Background",
+      "artistId": "ar-orchestraman",
+      "kind": "excerpt",
+      "year": 2026,
+      "cover": {
+        "hue": 335,
+        "pattern": "bars",
+        "image": "/covers/orchestraman-synthpop-background.webp",
+        "source": "https://freemusicarchive.org/music/orchestraman/synthpop-background/"
+      },
+      "trackIds": [
+        "tr-orchestraman-synth-pop"
+      ],
+      "originalTracks": 4,
+      "originalUrl": "https://freemusicarchive.org/music/orchestraman/synthpop-background/"
+    },
+    {
+      "id": "al-zahir-music-of-the-gods",
+      "title": "Music of the Gods",
+      "artistId": "ar-zahir",
+      "kind": "excerpt",
+      "year": 2026,
+      "cover": {
+        "hue": 3,
+        "pattern": "noise",
+        "image": "/covers/zahir-music-of-the-gods.webp",
+        "source": "https://freemusicarchive.org/music/zahir/music-of-the-gods/"
+      },
+      "trackIds": [
+        "tr-zahir-jadugar"
+      ],
+      "originalTracks": 8,
+      "originalUrl": "https://freemusicarchive.org/music/zahir/music-of-the-gods/"
+    },
+    {
+      "id": "al-marklingard-misfit-4",
+      "title": "misfit 4",
+      "artistId": "ar-marklingard",
+      "kind": "excerpt",
+      "year": 2026,
+      "cover": {
+        "hue": 31,
+        "pattern": "wave",
+        "image": "/covers/marklingard-misfit-4.webp",
+        "source": "https://freemusicarchive.org/music/mark-lingard/misfit-4/"
+      },
+      "trackIds": [
+        "tr-marklingard-nescio"
+      ],
+      "originalTracks": 9,
+      "originalUrl": "https://freemusicarchive.org/music/mark-lingard/misfit-4/"
+    },
+    {
+      "id": "al-ccm-ivan-chew-slipping-underneath-the-water",
+      "title": "Slipping Underneath The Water",
+      "artistId": "ar-ccm-ivan-chew",
+      "kind": "single",
+      "year": 2026,
+      "cover": {
+        "hue": 60,
+        "pattern": "wave"
+      },
+      "trackIds": [
+        "tr-ccm-ivan-chew-slipping-underneath-the-water"
+      ],
+      "originalUrl": "https://ccmixter.org/files/ramblinglibrarian/18180"
+    },
+    {
+      "id": "al-ccm-calling-sister-midnight-porque",
+      "title": "Porque",
+      "artistId": "ar-ccm-calling-sister-midnight",
+      "kind": "single",
+      "year": 2026,
+      "cover": {
+        "hue": 89,
+        "pattern": "orbit"
+      },
+      "trackIds": [
+        "tr-ccm-calling-sister-midnight-porque"
+      ],
+      "originalUrl": "https://ccmixter.org/files/romancito/29028"
+    },
+    {
+      "id": "al-ccm-sackjo22-come-up-for-air",
+      "title": "Come Up For Air",
+      "artistId": "ar-ccm-sackjo22",
+      "kind": "single",
+      "year": 2026,
+      "cover": {
+        "hue": 118,
+        "pattern": "noise"
+      },
+      "trackIds": [
+        "tr-ccm-sackjo22-come-up-for-air"
+      ],
+      "originalUrl": "https://ccmixter.org/files/SackJo22/30285"
+    },
+    {
+      "id": "al-ccm-benjamin-orth-where-you-are-now",
+      "title": "Where You Are Now",
+      "artistId": "ar-ccm-benjamin-orth",
+      "kind": "single",
+      "year": 2026,
+      "cover": {
+        "hue": 147,
+        "pattern": "rings"
+      },
+      "trackIds": [
+        "tr-ccm-benjamin-orth-where-you-are-now"
+      ],
+      "originalUrl": "https://ccmixter.org/files/Benjamin_Orth/33036"
+    },
+    {
+      "id": "al-ccm-alex-good-day",
+      "title": "Good Day",
+      "artistId": "ar-ccm-alex",
+      "kind": "single",
+      "year": 2026,
+      "cover": {
+        "hue": 176,
+        "pattern": "grid"
+      },
+      "trackIds": [
+        "tr-ccm-alex-good-day"
+      ],
+      "originalUrl": "https://ccmixter.org/files/AlexBeroza/36122"
+    },
+    {
+      "id": "al-ccm-steven-m-bryant-autobiography",
+      "title": "Autobiography",
+      "artistId": "ar-ccm-steven-m-bryant",
+      "kind": "single",
+      "year": 2026,
+      "cover": {
+        "hue": 205,
+        "pattern": "bars"
+      },
+      "trackIds": [
+        "tr-ccm-steven-m-bryant-autobiography"
+      ],
+      "originalUrl": "https://ccmixter.org/files/stevieb357/38083"
+    },
+    {
+      "id": "al-ccm-ghost-k-ghost-kollective-waking-me-softly-featuring-snowflake",
+      "title": "Waking Me Softly Featuring SnowFlake",
+      "artistId": "ar-ccm-ghost-k-ghost-kollective",
+      "kind": "single",
+      "year": 2026,
+      "cover": {
+        "hue": 234,
+        "pattern": "wave"
+      },
+      "trackIds": [
+        "tr-ccm-ghost-k-ghost-kollective-waking-me-softly-featuring-snowflake"
+      ],
+      "originalUrl": "https://ccmixter.org/files/Ghost_k/39570"
+    },
+    {
+      "id": "al-ccm-bocrew-human-world",
+      "title": "Human World",
+      "artistId": "ar-ccm-bocrew",
+      "kind": "single",
+      "year": 2026,
+      "cover": {
+        "hue": 263,
+        "pattern": "orbit"
+      },
+      "trackIds": [
+        "tr-ccm-bocrew-human-world"
+      ],
+      "originalUrl": "https://ccmixter.org/files/BOCrew/65709"
+    },
+    {
+      "id": "al-ccm-zutsuri-falling",
+      "title": "Falling",
+      "artistId": "ar-ccm-zutsuri",
+      "kind": "single",
+      "year": 2026,
+      "cover": {
+        "hue": 292,
+        "pattern": "noise"
+      },
+      "trackIds": [
+        "tr-ccm-zutsuri-falling"
+      ],
+      "originalUrl": "https://ccmixter.org/files/Zutsuri/55541"
+    },
+    {
+      "id": "al-ccm-kara-square-where-the-moon-shines-bright",
+      "title": "Where the Moon Shines Bright",
+      "artistId": "ar-ccm-kara-square",
+      "kind": "single",
+      "year": 2026,
+      "cover": {
+        "hue": 321,
+        "pattern": "rings"
+      },
+      "trackIds": [
+        "tr-ccm-kara-square-where-the-moon-shines-bright"
+      ],
+      "originalUrl": "https://ccmixter.org/files/mindmapthat/62227"
+    },
+    {
+      "id": "al-ccm-down-with-ben-en-shenandoah",
+      "title": "En Shenandoah",
+      "artistId": "ar-ccm-down-with-ben",
+      "kind": "single",
+      "year": 2026,
+      "cover": {
+        "hue": 350,
+        "pattern": "grid"
+      },
+      "trackIds": [
+        "tr-ccm-down-with-ben-en-shenandoah"
+      ],
+      "originalUrl": "https://ccmixter.org/files/cuajitoben/62725"
+    },
+    {
+      "id": "al-ccm-stefan-kartenberg-tracing-my-steps",
+      "title": "Tracing My Steps",
+      "artistId": "ar-ccm-stefan-kartenberg",
+      "kind": "single",
+      "year": 2026,
+      "cover": {
+        "hue": 19,
+        "pattern": "bars"
+      },
+      "trackIds": [
+        "tr-ccm-stefan-kartenberg-tracing-my-steps"
+      ],
+      "originalUrl": "https://ccmixter.org/files/JeffSpeed68/69480"
+    }
+  ],
+  "tracks": [
+    {
+      "id": "tr-km-digital-lemonade",
+      "title": "Digital Lemonade",
+      "artistId": "ar-kevin-macleod",
+      "albumId": "al-kevin-macleod-selection",
+      "genre": "techno",
+      "duration": 180,
+      "audioSrc": "/audio/km-digital-lemonade.mp3",
+      "sourceUrl": "https://incompetech.com/music/royalty-free/music.html",
+      "license": "CC-BY-4.0",
+      "seed": 501,
+      "addedAt": "2026-10-27"
+    },
+    {
+      "id": "tr-km-deep-haze",
+      "title": "Deep Haze",
+      "artistId": "ar-kevin-macleod",
+      "albumId": "al-kevin-macleod-selection",
+      "genre": "ambient",
+      "duration": 122,
+      "audioSrc": "/audio/km-deep-haze.mp3",
+      "sourceUrl": "https://incompetech.com/music/royalty-free/music.html",
+      "license": "CC-BY-4.0",
+      "seed": 502,
+      "addedAt": "2026-10-27"
+    },
+    {
+      "id": "tr-km-ether-vox",
+      "title": "Ether Vox",
+      "artistId": "ar-kevin-macleod",
+      "albumId": "al-kevin-macleod-selection",
+      "genre": "ambient",
+      "duration": 206,
+      "audioSrc": "/audio/km-ether-vox.mp3",
+      "sourceUrl": "https://incompetech.com/music/royalty-free/music.html",
+      "license": "CC-BY-4.0",
+      "seed": 503,
+      "addedAt": "2026-10-27"
+    },
+    {
+      "id": "tr-km-dark-fog",
+      "title": "Dark Fog",
+      "artistId": "ar-kevin-macleod",
+      "albumId": "al-kevin-macleod-selection",
+      "genre": "ambient",
+      "duration": 239,
+      "audioSrc": "/audio/km-dark-fog.mp3",
+      "sourceUrl": "https://incompetech.com/music/royalty-free/music.html",
+      "license": "CC-BY-4.0",
+      "seed": 504,
+      "addedAt": "2026-10-27"
+    },
+    {
+      "id": "tr-km-darkling",
+      "title": "Darkling",
+      "artistId": "ar-kevin-macleod",
+      "albumId": "al-kevin-macleod-selection",
+      "genre": "ambient",
+      "duration": 170,
+      "audioSrc": "/audio/km-darkling.mp3",
+      "sourceUrl": "https://incompetech.com/music/royalty-free/music.html",
+      "license": "CC-BY-4.0",
+      "seed": 505,
+      "addedAt": "2026-10-27"
+    },
+    {
+      "id": "tr-km-floating-cities",
+      "title": "Floating Cities",
+      "artistId": "ar-kevin-macleod",
+      "albumId": "al-kevin-macleod-selection",
+      "genre": "techno",
+      "duration": 184,
+      "audioSrc": "/audio/km-floating-cities.mp3",
+      "sourceUrl": "https://incompetech.com/music/royalty-free/music.html",
+      "license": "CC-BY-4.0",
+      "seed": 506,
+      "addedAt": "2026-10-27"
+    },
+    {
+      "id": "tr-km-voltaic",
+      "title": "Voltaic",
+      "artistId": "ar-kevin-macleod",
+      "albumId": "al-kevin-macleod-selection",
+      "genre": "techno",
+      "duration": 196,
+      "audioSrc": "/audio/km-voltaic.mp3",
+      "sourceUrl": "https://incompetech.com/music/royalty-free/music.html",
+      "license": "CC-BY-4.0",
+      "seed": 507,
+      "addedAt": "2026-10-27"
+    },
+    {
+      "id": "tr-km-ice-flow",
+      "title": "Ice Flow",
+      "artistId": "ar-kevin-macleod",
+      "albumId": "al-kevin-macleod-selection",
+      "genre": "ambient",
+      "duration": 142,
+      "audioSrc": "/audio/km-ice-flow.mp3",
+      "sourceUrl": "https://incompetech.com/music/royalty-free/music.html",
+      "license": "CC-BY-4.0",
+      "seed": 508,
+      "addedAt": "2026-10-27"
+    },
+    {
+      "id": "tr-ss-winterhead",
+      "title": "Winterhead",
+      "artistId": "ar-shimmerskin",
+      "albumId": "al-shimmerskin-cc-by",
+      "genre": "ambient",
+      "duration": 196,
+      "audioSrc": "/audio/ss-winterhead.mp3",
+      "sourceUrl": "https://freemusicarchive.org/music/shimmerskin/cc-by-free-to-use-for-anything-2/winterhead/",
+      "license": "CC-BY-4.0",
+      "seed": 511,
+      "addedAt": "2026-10-27"
+    },
+    {
+      "id": "tr-ss-coldspace",
+      "title": "Coldspace",
+      "artistId": "ar-shimmerskin",
+      "albumId": "al-shimmerskin-cc-by",
+      "genre": "ambient",
+      "duration": 252,
+      "audioSrc": "/audio/ss-coldspace.mp3",
+      "sourceUrl": "https://freemusicarchive.org/music/shimmerskin/cc-by-free-to-use-for-anything-2/",
+      "license": "CC-BY-4.0",
+      "seed": 512,
+      "addedAt": "2026-10-27"
+    },
+    {
+      "id": "tr-ss-shadowmerge",
+      "title": "Shadowmerge",
+      "artistId": "ar-shimmerskin",
+      "albumId": "al-shimmerskin-cc-by",
+      "genre": "glitch",
+      "duration": 270,
+      "audioSrc": "/audio/ss-shadowmerge.mp3",
+      "sourceUrl": "https://freemusicarchive.org/music/shimmerskin/cc-by-free-to-use-for-anything-2/",
+      "license": "CC-BY-4.0",
+      "seed": 513,
+      "addedAt": "2026-10-27"
+    },
+    {
+      "id": "tr-ss-mellowblind",
+      "title": "Mellowblind",
+      "artistId": "ar-shimmerskin",
+      "albumId": "al-shimmerskin-cc-by",
+      "genre": "ambient",
+      "duration": 195,
+      "audioSrc": "/audio/ss-mellowblind.mp3",
+      "sourceUrl": "https://freemusicarchive.org/music/shimmerskin/cc-by-free-to-use-for-anything-2/",
+      "license": "CC-BY-4.0",
+      "seed": 514,
+      "addedAt": "2026-10-27"
+    },
+    {
+      "id": "tr-ss-tempersun",
+      "title": "Tempersun",
+      "artistId": "ar-shimmerskin",
+      "albumId": "al-shimmerskin-cc-by",
+      "genre": "glitch",
+      "duration": 239,
+      "audioSrc": "/audio/ss-tempersun.mp3",
+      "sourceUrl": "https://freemusicarchive.org/music/shimmerskin/cc-by-free-to-use-for-anything-2/",
+      "license": "CC-BY-4.0",
+      "seed": 515,
+      "addedAt": "2026-10-27"
+    },
+    {
+      "id": "tr-mrsmith-full-stop",
+      "title": "Full Stop",
+      "artistId": "ar-mrsmith",
+      "albumId": "al-mrsmith-synchromatic",
+      "genre": "rock",
+      "duration": 76,
+      "audioSrc": "/audio/mrsmith-full-stop.mp3",
+      "sourceUrl": "https://freemusicarchive.org/music/mr-smith/synchromatic/full-stop/",
+      "license": "CC-BY-4.0",
+      "seed": 600,
+      "addedAt": "2026-10-28"
+    },
+    {
+      "id": "tr-ketsa-happy-soul",
+      "title": "Happy Soul",
+      "artistId": "ar-ketsa",
+      "albumId": "al-ketsa-vintage-modernity",
+      "genre": "hip-hop",
+      "duration": 185,
+      "audioSrc": "/audio/ketsa-happy-soul.mp3",
+      "sourceUrl": "https://freemusicarchive.org/music/Ketsa/vintage-modernity/happy-soul/",
+      "license": "CC-BY-4.0",
+      "seed": 617,
+      "addedAt": "2026-10-28"
+    },
+    {
+      "id": "tr-holizna-italian-opera",
+      "title": "Italian Opera",
+      "artistId": "ar-holizna",
+      "albumId": "al-holizna-orphaned-media-pt-2",
+      "genre": "hip-hop",
+      "duration": 231,
+      "audioSrc": "/audio/holizna-italian-opera.mp3",
+      "sourceUrl": "https://freemusicarchive.org/music/holiznacc0/orphaned-media-pt-2/italian-opera/",
+      "license": "CC0",
+      "seed": 634,
+      "addedAt": "2026-10-28"
+    },
+    {
+      "id": "tr-lopkerjo-maybe-today-blues",
+      "title": "Maybe Today Blues",
+      "artistId": "ar-lopkerjo",
+      "albumId": "al-lopkerjo-cellphone-roadkill-blues",
+      "genre": "jazz",
+      "duration": 185,
+      "audioSrc": "/audio/lopkerjo-maybe-today-blues.mp3",
+      "sourceUrl": "https://freemusicarchive.org/music/john-lopker/cellphone-roadkill-blues/maybe-today-blues/",
+      "license": "CC-BY-4.0",
+      "seed": 651,
+      "addedAt": "2026-10-28"
+    },
+    {
+      "id": "tr-alexmorgan-hard-bop",
+      "title": "Hard Bop Rainy Night Bright Late Session",
+      "artistId": "ar-alexmorgan",
+      "albumId": "al-alexmorgan-moods-atmospheres-vol-4",
+      "genre": "jazz",
+      "duration": 158,
+      "audioSrc": "/audio/alexmorgan-hard-bop.mp3",
+      "sourceUrl": "https://freemusicarchive.org/music/alex-morgan/moods-atmospheres-vol-4/hard-bop-rainy-night-bright-late-session/",
+      "license": "CC-BY-4.0",
+      "seed": 668,
+      "addedAt": "2026-10-28"
+    },
+    {
+      "id": "tr-loboloco-valley-of-miracles",
+      "title": "Valley of Miracles",
+      "artistId": "ar-loboloco",
+      "albumId": "al-loboloco-not-uncredibble-perfect-no-ai",
+      "genre": "folk",
+      "duration": 145,
+      "audioSrc": "/audio/loboloco-valley-of-miracles.mp3",
+      "sourceUrl": "https://freemusicarchive.org/music/Lobo_Loco/not-uncredibble-perfect-no-ai/valley-of-miracles-id-2459/",
+      "license": "CC-BY-4.0",
+      "seed": 702,
+      "addedAt": "2026-10-28"
+    },
+    {
+      "id": "tr-soularflair-everything-wasted",
+      "title": "Everything Was Wasted On You",
+      "artistId": "ar-soularflair",
+      "albumId": "al-soularflair-cc-by-free-to-use-for-anything-1",
+      "genre": "classical",
+      "duration": 69,
+      "audioSrc": "/audio/soularflair-everything-wasted.mp3",
+      "sourceUrl": "https://freemusicarchive.org/music/Soularflair/cc-by-free-to-use-for-anything-1/everything-was-wasted-on-you-solo-piano-dark-sad/",
+      "license": "CC-BY-4.0",
+      "seed": 719,
+      "addedAt": "2026-10-28"
+    },
+    {
+      "id": "tr-pamelayuen-quiet-years",
+      "title": "Quiet Years (Less Is More Mix II)",
+      "artistId": "ar-pamelayuen",
+      "albumId": "al-pamelayuen-cinematic-orchestral-hybrid",
+      "genre": "classical",
+      "duration": 157,
+      "audioSrc": "/audio/pamelayuen-quiet-years.mp3",
+      "sourceUrl": "https://freemusicarchive.org/music/pamela-yuen/cinematic-orchestral-hybrid/quiet-years-less-is-more-mix-ii/",
+      "license": "CC-BY-4.0",
+      "seed": 736,
+      "addedAt": "2026-10-28"
+    },
+    {
+      "id": "tr-legacyalli-kalamazoozin",
+      "title": "Kalamazoozin'",
+      "artistId": "ar-legacyalli",
+      "albumId": "al-legacyalli-legacyalli-2026",
+      "genre": "soul",
+      "duration": 161,
+      "audioSrc": "/audio/legacyalli-kalamazoozin.mp3",
+      "sourceUrl": "https://freemusicarchive.org/music/legacyalli/legacyalli-2026/kalamazoozin-1/",
+      "license": "CC-BY-4.0",
+      "seed": 753,
+      "addedAt": "2026-10-28"
+    },
+    {
+      "id": "tr-orchestraman-synth-pop",
+      "title": "Motivational Synth Pop",
+      "artistId": "ar-orchestraman",
+      "albumId": "al-orchestraman-synthpop-background",
+      "genre": "pop",
+      "duration": 71,
+      "audioSrc": "/audio/orchestraman-synth-pop.mp3",
+      "sourceUrl": "https://freemusicarchive.org/music/orchestraman/synthpop-background/motivational-synth-pop/",
+      "license": "CC-BY-4.0",
+      "seed": 770,
+      "addedAt": "2026-10-28"
+    },
+    {
+      "id": "tr-zahir-jadugar",
+      "title": "Jadugar",
+      "artistId": "ar-zahir",
+      "albumId": "al-zahir-music-of-the-gods",
+      "genre": "world",
+      "duration": 164,
+      "audioSrc": "/audio/zahir-jadugar.mp3",
+      "sourceUrl": "https://freemusicarchive.org/music/zahir/music-of-the-gods/jadugar/",
+      "license": "CC-BY-4.0",
+      "seed": 787,
+      "addedAt": "2026-10-28"
+    },
+    {
+      "id": "tr-marklingard-nescio",
+      "title": "Nescio.",
+      "artistId": "ar-marklingard",
+      "albumId": "al-marklingard-misfit-4",
+      "genre": "electro",
+      "duration": 277,
+      "audioSrc": "/audio/marklingard-nescio.mp3",
+      "sourceUrl": "https://freemusicarchive.org/music/mark-lingard/misfit-4/nescio/",
+      "license": "CC-BY-4.0",
+      "seed": 804,
+      "addedAt": "2026-10-28"
+    },
+    {
+      "id": "tr-ccm-ivan-chew-slipping-underneath-the-water",
+      "title": "Slipping Underneath The Water",
+      "artistId": "ar-ccm-ivan-chew",
+      "albumId": "al-ccm-ivan-chew-slipping-underneath-the-water",
+      "genre": "pop",
+      "duration": 264,
+      "audioSrc": "/audio/ccm-ivan-chew-slipping-underneath-the-water.mp3",
+      "sourceUrl": "https://ccmixter.org/files/ramblinglibrarian/18180",
+      "license": "CC-BY-3.0",
+      "seed": 900,
+      "addedAt": "2026-11-09"
+    },
+    {
+      "id": "tr-ccm-calling-sister-midnight-porque",
+      "title": "Porque",
+      "artistId": "ar-ccm-calling-sister-midnight",
+      "albumId": "al-ccm-calling-sister-midnight-porque",
+      "genre": "jazz",
+      "duration": 233,
+      "audioSrc": "/audio/ccm-calling-sister-midnight-porque.mp3",
+      "sourceUrl": "https://ccmixter.org/files/romancito/29028",
+      "license": "CC-BY-2.5",
+      "seed": 901,
+      "addedAt": "2026-11-09"
+    },
+    {
+      "id": "tr-ccm-sackjo22-come-up-for-air",
+      "title": "Come Up For Air",
+      "artistId": "ar-ccm-sackjo22",
+      "albumId": "al-ccm-sackjo22-come-up-for-air",
+      "genre": "ambient",
+      "duration": 224,
+      "audioSrc": "/audio/ccm-sackjo22-come-up-for-air.mp3",
+      "sourceUrl": "https://ccmixter.org/files/SackJo22/30285",
+      "license": "CC-BY-3.0",
+      "seed": 902,
+      "addedAt": "2026-11-09"
+    },
+    {
+      "id": "tr-ccm-benjamin-orth-where-you-are-now",
+      "title": "Where You Are Now",
+      "artistId": "ar-ccm-benjamin-orth",
+      "albumId": "al-ccm-benjamin-orth-where-you-are-now",
+      "genre": "pop",
+      "duration": 194,
+      "audioSrc": "/audio/ccm-benjamin-orth-where-you-are-now.mp3",
+      "sourceUrl": "https://ccmixter.org/files/Benjamin_Orth/33036",
+      "license": "CC-BY-3.0",
+      "seed": 903,
+      "addedAt": "2026-11-09"
+    },
+    {
+      "id": "tr-ccm-alex-good-day",
+      "title": "Good Day",
+      "artistId": "ar-ccm-alex",
+      "albumId": "al-ccm-alex-good-day",
+      "genre": "hip-hop",
+      "duration": 197,
+      "audioSrc": "/audio/ccm-alex-good-day.mp3",
+      "sourceUrl": "https://ccmixter.org/files/AlexBeroza/36122",
+      "license": "CC-BY-3.0",
+      "seed": 904,
+      "addedAt": "2026-11-09"
+    },
+    {
+      "id": "tr-ccm-steven-m-bryant-autobiography",
+      "title": "Autobiography",
+      "artistId": "ar-ccm-steven-m-bryant",
+      "albumId": "al-ccm-steven-m-bryant-autobiography",
+      "genre": "rock",
+      "duration": 242,
+      "audioSrc": "/audio/ccm-steven-m-bryant-autobiography.mp3",
+      "sourceUrl": "https://ccmixter.org/files/stevieb357/38083",
+      "license": "CC-BY-3.0",
+      "seed": 905,
+      "addedAt": "2026-11-09"
+    },
+    {
+      "id": "tr-ccm-ghost-k-ghost-kollective-waking-me-softly-featuring-snowflake",
+      "title": "Waking Me Softly Featuring SnowFlake",
+      "artistId": "ar-ccm-ghost-k-ghost-kollective",
+      "albumId": "al-ccm-ghost-k-ghost-kollective-waking-me-softly-featuring-snowflake",
+      "genre": "electro",
+      "duration": 226,
+      "audioSrc": "/audio/ccm-ghost-k-ghost-kollective-waking-me-softly-featuring-snowflake.mp3",
+      "sourceUrl": "https://ccmixter.org/files/Ghost_k/39570",
+      "license": "CC-BY-3.0",
+      "seed": 906,
+      "addedAt": "2026-11-09"
+    },
+    {
+      "id": "tr-ccm-bocrew-human-world",
+      "title": "Human World",
+      "artistId": "ar-ccm-bocrew",
+      "albumId": "al-ccm-bocrew-human-world",
+      "genre": "soul",
+      "duration": 173,
+      "audioSrc": "/audio/ccm-bocrew-human-world.mp3",
+      "sourceUrl": "https://ccmixter.org/files/BOCrew/65709",
+      "license": "CC-BY-3.0",
+      "seed": 907,
+      "addedAt": "2026-11-09"
+    },
+    {
+      "id": "tr-ccm-zutsuri-falling",
+      "title": "Falling",
+      "artistId": "ar-ccm-zutsuri",
+      "albumId": "al-ccm-zutsuri-falling",
+      "genre": "electro",
+      "duration": 179,
+      "audioSrc": "/audio/ccm-zutsuri-falling.mp3",
+      "sourceUrl": "https://ccmixter.org/files/Zutsuri/55541",
+      "license": "CC-BY-3.0",
+      "seed": 908,
+      "addedAt": "2026-11-09"
+    },
+    {
+      "id": "tr-ccm-kara-square-where-the-moon-shines-bright",
+      "title": "Where the Moon Shines Bright",
+      "artistId": "ar-ccm-kara-square",
+      "albumId": "al-ccm-kara-square-where-the-moon-shines-bright",
+      "genre": "folk",
+      "duration": 268,
+      "audioSrc": "/audio/ccm-kara-square-where-the-moon-shines-bright.mp3",
+      "sourceUrl": "https://ccmixter.org/files/mindmapthat/62227",
+      "license": "CC-BY-3.0",
+      "seed": 909,
+      "addedAt": "2026-11-09"
+    },
+    {
+      "id": "tr-ccm-down-with-ben-en-shenandoah",
+      "title": "En Shenandoah",
+      "artistId": "ar-ccm-down-with-ben",
+      "albumId": "al-ccm-down-with-ben-en-shenandoah",
+      "genre": "folk",
+      "duration": 241,
+      "audioSrc": "/audio/ccm-down-with-ben-en-shenandoah.mp3",
+      "sourceUrl": "https://ccmixter.org/files/cuajitoben/62725",
+      "license": "CC-BY-3.0",
+      "seed": 910,
+      "addedAt": "2026-11-09"
+    },
+    {
+      "id": "tr-ccm-stefan-kartenberg-tracing-my-steps",
+      "title": "Tracing My Steps",
+      "artistId": "ar-ccm-stefan-kartenberg",
+      "albumId": "al-ccm-stefan-kartenberg-tracing-my-steps",
+      "genre": "folk",
+      "duration": 224,
+      "audioSrc": "/audio/ccm-stefan-kartenberg-tracing-my-steps.mp3",
+      "sourceUrl": "https://ccmixter.org/files/JeffSpeed68/69480",
+      "license": "CC-BY-3.0",
+      "seed": 911,
+      "addedAt": "2026-11-09"
+    },
+    {
+      "id": "tr-km-wallpaper",
+      "title": "Wallpaper",
+      "artistId": "ar-kevin-macleod",
+      "albumId": "al-kevin-macleod-selection",
+      "genre": "ambient",
+      "duration": 220,
+      "audioSrc": "/audio/km-wallpaper.mp3",
+      "sourceUrl": "https://incompetech.com/music/royalty-free/music.html",
+      "license": "CC-BY-4.0",
+      "seed": 509,
+      "addedAt": "2026-11-22"
+    }
+  ]
+}

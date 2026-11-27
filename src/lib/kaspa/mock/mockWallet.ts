@@ -15,6 +15,7 @@ import { KaspaError, type TxReceipt, type WalletInfo } from "../types";
 import { mockDaaScore, now } from "./clock";
 import { readLedger, updateLedger } from "./ledger";
 import { randomTestnetAddress, randomTxId, readJson, removeKey, sleep, writeJson } from "./storage";
+import { tr } from "@/lib/i18n";
 
 const KEY = "kasette.mock.wallet";
 type StoredWallet = { address: string };
@@ -34,7 +35,7 @@ function info(address: string): WalletInfo {
     address,
     balanceKas: readLedger().balances[address] ?? 0,
     network: NETWORK,
-    label: "Wallet simulé",
+    label: tr("err.simulatedWallet"),
   };
 }
 
@@ -70,7 +71,7 @@ export const mockWallet: WalletProvider = {
 
   async faucet() {
     const stored = readJson<StoredWallet | null>(KEY, null);
-    if (!stored) throw new KaspaError("NO_WALLET", "Aucun wallet connecté.");
+    if (!stored) throw new KaspaError("NO_WALLET", tr("err.noWalletConnected"));
     await sleep(700);
     updateLedger((l) => {
       l.balances[stored.address] = (l.balances[stored.address] ?? 0) + MOCK_FAUCET_KAS;
@@ -80,14 +81,14 @@ export const mockWallet: WalletProvider = {
 
   async pay(request: PaymentRequest, onStep) {
     const stored = readJson<StoredWallet | null>(KEY, null);
-    if (!stored) throw new KaspaError("NO_WALLET", "Connecte un wallet pour payer.");
+    if (!stored) throw new KaspaError("NO_WALLET", tr("err.connectAWalletTo"));
     const from = stored.address;
 
     onStep({ step: "signing" });
     await sleep(1100);
     if (window.__kasetteRejectNext) {
       window.__kasetteRejectNext = false;
-      throw new KaspaError("USER_REJECTED", "Signature refusée dans le wallet.");
+      throw new KaspaError("USER_REJECTED", tr("err.signatureRefusedInThe"));
     }
     const balance = readLedger().balances[from] ?? 0;
     if (balance < request.amountKas) {

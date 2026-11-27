@@ -18,6 +18,7 @@ import { decodeAddress, encodeAddress } from "./covenant";
 import { KaspaError } from "../types";
 import { clearApiCache } from "./chain";
 import type { KastleProvider } from "./kastle";
+import { tr } from "@/lib/i18n";
 
 type Sdk = typeof import("@/vendor/kaspa/kaspa");
 const SDK_URL = "/vendor/kaspa/kaspa.js";
@@ -75,8 +76,8 @@ const unpackSecret = (secret: string) => {
 export const ACCOUNT_PATHS: { path: string; label: string }[] = [
   { path: PATH, label: "Compte 1" },
   ...[1, 2, 3, 4].flatMap((i) => [
-    { path: `m/44'/111111'/0'/0/${i}`, label: `Compte ${i + 1}` },
-    { path: `m/44'/111111'/${i}'/0/0`, label: `Compte ${i + 1} (autre numérotation)` },
+    { path: `m/44'/111111'/0'/0/${i}`, label: tr("err.account", { a: i + 1 }) },
+    { path: `m/44'/111111'/${i}'/0/0`, label: tr("err.accountOtherNumbering", { a: i + 1 }) },
   ]),
 ];
 
@@ -125,6 +126,15 @@ export async function newWords(count: 12 | 24 = 12): Promise<string> {
   return k.Mnemonic.random(count).phrase;
 }
 
+/**
+ * Warms the Kaspa SDK. Creating a passkey-only account asks for the device
+ * passkey in the same user gesture as the click: the SDK must already be loaded
+ * then, or the browser may refuse the gesture for taking too long.
+ */
+export async function prepareWalletCreation(): Promise<void> {
+  await sdk();
+}
+
 /** Keeps the wallet of `words` (and its optional passphrase) in this browser, locked by `code`, and unlocks it. */
 export async function saveWallet(words: string, code: string, passphrase = "", path = PATH): Promise<string> {
   if (code.length < 6) throw new Error("Ton code doit faire au moins 6 caractères.");
@@ -141,6 +151,7 @@ export async function saveWallet(words: string, code: string, passphrase = "", p
   local()?.setItem(STORE, JSON.stringify({ address: key.address, salt: b64(salt), iv: b64(iv), data: b64(data) } satisfies Stored));
   // A new or restored account: a fingerprint or "sans code" set up for the previous one no longer applies.
   local()?.removeItem(PASSKEY);
+  local()?.removeItem(PASSKEY_ONLY);
   local()?.removeItem(NOCODE);
   session()?.setItem(UNLOCKED, key.priv);
   emit(key.address);
@@ -155,7 +166,7 @@ export async function unlockWallet(code: string): Promise<string> {
   try {
     words = new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(s.iv) }, await aesKey(code, unb64(s.salt)), unb64(s.data)));
   } catch {
-    throw new Error("Code incorrect.");
+    throw new Error(tr("err.wrongCode"));
   }
   const key = await keyFromWords(words);
   session()?.setItem(UNLOCKED, key.priv);
@@ -175,7 +186,7 @@ async function revealSecret(code: string): Promise<string> {
   try {
     return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(s.iv) }, await aesKey(code, unb64(s.salt)), unb64(s.data)));
   } catch {
-    throw new Error("Code incorrect.");
+    throw new Error(tr("err.wrongCode"));
   }
 }
 
@@ -200,8 +211,10 @@ export async function changeCode(oldCode: string, newCode: string): Promise<void
 }
 
 /** Opens the wallet window (create, restore or unlock), from the settings. */
-/** Options of the window. noKastle: opened to stop Kastle's windows, so "use Kastle" would only go back to them. */
-export type WalletDialogOptions = { noKastle?: boolean };
+/** Options of the window. noKastle: opened to stop Kastle's windows, so "use Kastle" would only go back to them.
+ *  startAt "restore": open directly on the recovery words, to import the same
+ *  account (Kastle) instead of creating a second identity. */
+export type WalletDialogOptions = { noKastle?: boolean; startAt?: "restore" };
 export async function openWalletDialog(opts: WalletDialogOptions = {}): Promise<boolean> {
   return askUnlock ? askUnlock(opts) : false;
 }
@@ -211,6 +224,7 @@ export function forgetWallet() {
   lockWallet();
   local()?.removeItem(STORE);
   local()?.removeItem(PASSKEY);
+  local()?.removeItem(PASSKEY_ONLY);
   local()?.removeItem(NOCODE);
   void idb("delete").catch(() => {});
 }
@@ -262,7 +276,7 @@ export async function enableNoCodeUnlock(code: string): Promise<void> {
 export async function unlockWithoutCode(): Promise<string> {
   const s = read<SealedByDevice>(NOCODE, local());
   const key = await deviceKey(false);
-  if (!s || !key) throw new Error("L'ouverture sans code n'est pas activée ici.");
+  if (!s || !key) throw new Error(tr("err.openingWithoutACode"));
   const secret = new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(s.iv) }, key, unb64(s.data)));
   const k = await keyFromWords(secret);
   session()?.setItem(UNLOCKED, k.priv);
@@ -283,6 +297,7 @@ export function disableNoCodeUnlock() {
 // nothing leaves the device. The code stays the fallback.
 
 const PASSKEY = "kasette.wallet.passkey";
+const PASSKEY_ONLY = "kasette.wallet.passkeyOnly";
 type SealedByPasskey = { id: string; input: string; iv: string; data: string };
 
 /** Whether this browser can do it at all (the PRF support itself is only known once tried). */
@@ -297,9 +312,21 @@ type PrfResults = { prf?: { enabled?: boolean; results?: { first?: ArrayBuffer }
 
 /** Sets up fingerprint/face opening; needs the code once, to read the words. */
 export async function enablePasskeyUnlock(code: string): Promise<void> {
-  const secret = await revealSecret(code);
+  await sealWithLocalPasskey(await revealSecret(code));
+}
+
+/** Seals a copy of the secret with a fresh device passkey, and keeps it here. */
+async function sealWithLocalPasskey(secret: string): Promise<void> {
+  const seal = await buildLocalPasskeySeal(secret, kasetteWalletAddress() ?? "kasette");
+  local()?.setItem(PASSKEY, JSON.stringify(seal));
+}
+
+/**
+ * Creates the device passkey and seals the secret with its PRF, without writing
+ * anything yet: creation can fail before an account exists and fall back safely.
+ */
+async function buildLocalPasskeySeal(secret: string, address: string): Promise<SealedByPasskey> {
   const input = crypto.getRandomValues(new Uint8Array(32));
-  const address = kasetteWalletAddress() ?? "kasette";
   const cred = (await navigator.credentials.create({
     publicKey: {
       rp: { name: "Kasette", id: location.hostname },
@@ -313,14 +340,14 @@ export async function enablePasskeyUnlock(code: string): Promise<void> {
       extensions: { prf: { eval: { first: input } } } as AuthenticationExtensionsClientInputs,
     },
   })) as PublicKeyCredential | null;
-  if (!cred) throw new Error("Empreinte annulée.");
+  if (!cred) throw new Error(tr("err.fingerprintCancelled"));
   const ext = cred.getClientExtensionResults() as PrfResults;
-  if (!ext.prf?.enabled) throw new Error("Cet appareil ne permet pas encore d'ouvrir le compte par empreinte ou visage. Garde ton code.");
+  if (!ext.prf?.enabled) throw new Error(tr("err.thisDeviceCanT"));
   // Some devices give the secret only on a later use: ask once more.
   const prf = ext.prf.results?.first ?? (await passkeyPrf(cred.rawId, input));
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await prfKey(prf), new TextEncoder().encode(secret));
-  local()?.setItem(PASSKEY, JSON.stringify({ id: b64(cred.rawId), input: b64(input), iv: b64(iv), data: b64(data) } satisfies SealedByPasskey));
+  return { id: b64(cred.rawId), input: b64(input), iv: b64(iv), data: b64(data) };
 }
 
 async function passkeyPrf(id: ArrayBuffer | Uint8Array, input: Uint8Array): Promise<ArrayBuffer> {
@@ -333,25 +360,29 @@ async function passkeyPrf(id: ArrayBuffer | Uint8Array, input: Uint8Array): Prom
     },
   })) as PublicKeyCredential | null;
   const first = (got?.getClientExtensionResults() as PrfResults | undefined)?.prf?.results?.first;
-  if (!first) throw new Error("Empreinte non reconnue. Utilise ton code.");
+  if (!first) throw new Error(tr("err.fingerprintNotRecognisedUse"));
   return first;
 }
 
 /** Opens the account with fingerprint/face. */
 export async function unlockWithPasskey(): Promise<string> {
-  const s = read<SealedByPasskey>(PASSKEY, local());
-  if (!s) throw new Error("L'empreinte n'est pas activée sur cet appareil.");
-  const prf = await passkeyPrf(unb64(s.id), unb64(s.input));
-  let secret: string;
-  try {
-    secret = new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(s.iv) }, await prfKey(prf), unb64(s.data)));
-  } catch {
-    throw new Error("Empreinte non reconnue. Utilise ton code.");
-  }
+  const secret = await revealSecretWithPasskey();
   const key = await keyFromWords(secret);
   session()?.setItem(UNLOCKED, key.priv);
   emit(key.address);
   return key.address;
+}
+
+/** Decrypts the passkey-sealed copy; no code is needed. */
+async function revealSecretWithPasskey(): Promise<string> {
+  const s = read<SealedByPasskey>(PASSKEY, local());
+  if (!s) throw new Error(tr("err.fingerprintIsnTEnabled"));
+  const prf = await passkeyPrf(unb64(s.id), unb64(s.input));
+  try {
+    return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(s.iv) }, await prfKey(prf), unb64(s.data)));
+  } catch {
+    throw new Error(tr("err.fingerprintNotRecognisedUse"));
+  }
 }
 
 /** Turns fingerprint/face opening off (the passkey itself stays in the device's list; it no longer opens anything). */
@@ -395,7 +426,7 @@ export function onUnlockRequest(fn: (opts?: WalletDialogOptions) => Promise<bool
 async function privateKey() {
   let key = session()?.getItem(UNLOCKED);
   if (!key && askUnlock && (await askUnlock())) key = session()?.getItem(UNLOCKED);
-  if (!key) throw new KaspaError("USER_REJECTED", "Wallet Kasette verrouillé.");
+  if (!key) throw new KaspaError("USER_REJECTED", tr("err.kasetteAccountLocked"));
   const k = await sdk();
   return { k, priv: new k.PrivateKey(key) };
 }
@@ -423,7 +454,7 @@ export const kasetteProvider: KastleProvider = {
   },
   async getAccount() {
     const key = session()?.getItem(UNLOCKED);
-    if (!key) throw new KaspaError("NO_WALLET", "Wallet Kasette verrouillé.");
+    if (!key) throw new KaspaError("NO_WALLET", tr("err.kasetteAccountLocked"));
     const k = await sdk();
     const priv = new k.PrivateKey(key);
     return { address: priv.toAddress(NETWORK).toString(), publicKey: priv.toPublicKey().toString() };
@@ -546,13 +577,51 @@ async function vaultPrf(id?: BufferSource): Promise<{ prf: ArrayBuffer; rawId: A
     },
   })) as PublicKeyCredential | null;
   const first = (got?.getClientExtensionResults() as PrfResults | undefined)?.prf?.results?.first;
-  if (!got || !first) throw new Error("Ta clé d'accès n'a pas répondu. Réessaie, ou utilise tes mots de secours.");
+  if (!got || !first) throw new Error(tr("err.yourPasskeyDidnT"));
   return { prf: first, rawId: got.rawId };
 }
 
 /** Seals the account with a new synced passkey and leaves the sealed copy on the nodes. Needs the code once. */
 export async function backupWithSyncedPasskey(code: string): Promise<void> {
-  const secret = await revealSecret(code);
+  await uploadVault(await revealSecret(code));
+}
+
+/** Same, for a passkey-only account: the local passkey gives the secret. */
+export async function backupCurrentWalletWithPasskey(): Promise<void> {
+  await uploadVault(await revealSecretWithPasskey());
+}
+
+/**
+ * Deletes this account's sealed copy from the Kasette nodes. Needs the synced
+ * passkey (to find the id) and the account's signature. The account itself,
+ * its words and its local copy are untouched.
+ */
+export async function deleteVaultBackup(): Promise<void> {
+  const { rawId } = await vaultPrf();
+  const id = await sha256hex(rawId);
+  const message = `kasette:vault:delete:1:${id}:${Date.now()}`;
+  const [{ publicKey }, signature] = await Promise.all([kasetteProvider.getAccount(), kasetteProvider.signMessage(message)]);
+  const body = JSON.stringify({ id, message, signature, publicKey });
+  const results = await Promise.all(
+    VAULT_NODES.map((n) =>
+      fetch(`${n}/vault`, { method: "DELETE", headers: { "Content-Type": "application/json" }, body })
+        .then((r) => r.ok)
+        .catch(() => false),
+    ),
+  );
+  const deleted = results.filter(Boolean).length;
+  if (deleted === 0 || deleted < results.length) {
+    throw new Error(tr("err.couldnTDeleteNot"));
+  }
+  try {
+    localStorage.removeItem(VAULT_SAVED);
+  } catch {
+    /* private mode */
+  }
+}
+
+/** Seals the secret with a new synced passkey and leaves the copy on the nodes. */
+async function uploadVault(secret: string): Promise<void> {
   const address = kasetteWalletAddress() ?? "";
   const cred = (await navigator.credentials.create({
     publicKey: {
@@ -568,9 +637,9 @@ export async function backupWithSyncedPasskey(code: string): Promise<void> {
       extensions: { prf: { eval: { first: await vaultInput() } } } as AuthenticationExtensionsClientInputs,
     },
   })) as PublicKeyCredential | null;
-  if (!cred) throw new Error("Sauvegarde annulée.");
+  if (!cred) throw new Error(tr("err.backupCancelled"));
   const ext = cred.getClientExtensionResults() as PrfResults;
-  if (!ext.prf?.enabled) throw new Error("Cet appareil ne permet pas encore cette sauvegarde. Garde tes mots de secours.");
+  if (!ext.prf?.enabled) throw new Error(tr("err.thisDeviceDoesnT"));
   const prf = ext.prf.results?.first ?? (await vaultPrf(cred.rawId)).prf;
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await prfKey(prf), new TextEncoder().encode(secret));
@@ -586,7 +655,7 @@ export async function backupWithSyncedPasskey(code: string): Promise<void> {
         .catch(() => false),
     ),
   );
-  if (!sent.some(Boolean)) throw new Error("Les nœuds Kasette sont injoignables : la sauvegarde n'est pas faite. Réessaie plus tard.");
+  if (!sent.some(Boolean)) throw new Error(tr("err.theKasetteNodesAre"));
   try {
     localStorage.setItem(VAULT_SAVED, address);
   } catch {
@@ -597,6 +666,15 @@ export async function backupWithSyncedPasskey(code: string): Promise<void> {
 /** Brings the account back on a new device with the synced passkey; keeps it here under a new code. */
 export async function restoreFromSyncedPasskey(code: string): Promise<string> {
   if (code.length < 6) throw new Error("Ton code doit faire au moins 6 caractères.");
+  return restoreFromVault(code);
+}
+
+/** Restores a passkey-only account on a new device: no code is asked for. */
+export async function restoreFromSyncedPasskeyWithoutCode(): Promise<string> {
+  return restoreFromVault(null);
+}
+
+async function restoreFromVault(code: string | null): Promise<string> {
   const { prf, rawId } = await vaultPrf();
   const id = await sha256hex(rawId);
   let blob: string | null = null;
@@ -607,20 +685,88 @@ export async function restoreFromSyncedPasskey(code: string): Promise<string> {
       if (blob) break;
     }
   }
-  if (!blob) throw new Error("Aucune sauvegarde pour cette clé d'accès. Utilise tes mots de secours.");
+  if (!blob) throw new Error(tr("err.noBackupForThis"));
   const { iv, data } = JSON.parse(blob) as { iv: string; data: string };
   let secret: string;
   try {
     secret = new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(iv) }, await prfKey(prf), unb64(data)));
   } catch {
-    throw new Error("Cette clé d'accès n'ouvre pas la sauvegarde.");
+    throw new Error(tr("err.thisPasskeyDoesnT"));
   }
   const { words, passphrase, path } = unpackSecret(secret);
-  const address = await saveWallet(words, code, passphrase, path);
+  // Passkey-only: seal the local passkey before writing anything. If this device
+  // cannot do it, nothing is saved and the caller can ask for a code instead.
+  const seal = code ? null : await buildLocalPasskeySeal(secret, (await keyFromWords(secret)).address);
+  const address = await saveWallet(words, code ?? randomCode(), passphrase, path);
+  if (seal) {
+    local()?.setItem(PASSKEY, JSON.stringify(seal));
+    local()?.setItem(PASSKEY_ONLY, address);
+  }
   try {
     localStorage.setItem(VAULT_SAVED, address);
   } catch {
     /* private mode */
   }
   return address;
+}
+
+// ---------- passkey-only accounts: no user code at all ----------
+//
+// The wallet is saved encrypted with a random code that is never shown, and the
+// words are sealed by the device passkey. Nothing opens the account except that
+// passkey (local copy or synced backup) or the recovery words exported by its
+// owner. In free access the account holds no money: losing every copy loses the
+// comments and history, not funds. Before the first euro, a recovery check is
+// required.
+
+/** A code nobody types and nobody keeps: it only encrypts the local copy. */
+function randomCode(): string {
+  return b64(crypto.getRandomValues(new Uint8Array(32)));
+}
+
+/** Whether the account in this browser was created with a passkey and no user code. */
+export function hasPasskeyOnlyWallet(): boolean {
+  try {
+    const address = kasetteWalletAddress();
+    return Boolean(address) && local()?.getItem(PASSKEY_ONLY) === address;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Creates an account with the device passkey as the only local way in.
+ * Throws before writing anything if the device cannot seal the secret, so the
+ * caller can fall back to the code flow without leaving an unreachable wallet.
+ */
+export async function createWalletWithPasskey(): Promise<string> {
+  const words = await newWords(12);
+  const secret = packSecret(words);
+  const { address } = await keyFromWords(secret);
+  const seal = await buildLocalPasskeySeal(secret, address);
+  await saveWallet(words, randomCode());
+  local()?.setItem(PASSKEY, JSON.stringify(seal));
+  local()?.setItem(PASSKEY_ONLY, address);
+  return address;
+}
+
+/** Shows the recovery words of a passkey-only account, after the passkey answers. */
+export async function revealWordsWithPasskey(): Promise<string> {
+  return unpackSecret(await revealSecretWithPasskey()).words;
+}
+
+/**
+ * Adds a local code to a passkey-only account. The words are re-encrypted with
+ * that code, so showing them later requires it, and the passkey copy is
+ * refreshed: the account then opens with the passkey or the code.
+ */
+export async function setCodeForPasskeyWallet(code: string): Promise<void> {
+  if (code.length < 8) throw new Error("Ton code doit faire au moins 8 caractères.");
+  const secret = await revealSecretWithPasskey();
+  const { words, passphrase, path } = unpackSecret(secret);
+  const { address } = await keyFromWords(secret);
+  const seal = await buildLocalPasskeySeal(secret, address);
+  await saveWallet(words, code, passphrase, path);
+  local()?.setItem(PASSKEY, JSON.stringify(seal));
+  // saveWallet has cleared PASSKEY_ONLY: the account now has a code too.
 }

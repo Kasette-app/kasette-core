@@ -6,6 +6,7 @@
  */
 import { MAX_BIO, MAX_NAME, type ProfileBackground, type ProfileRoom, cleanRoom, type ProfileLink, type ProfilePost, cleanBackground, cleanLinks } from "@/lib/community/publicProfiles";
 import { authoredPayloads, postPayload } from "./comments";
+import { tr } from "@/lib/i18n";
 
 const PROFILE = "kasette:profile:1:";
 
@@ -30,7 +31,7 @@ export function publishProfile(draft: ProfileDraft): Promise<string> {
   // Never trust the shape of what reaches the chain: a half-updated page can
   // send an older form of this call.
   const name = String(draft?.name ?? "").trim().slice(0, MAX_NAME);
-  if (!name) return Promise.reject(new Error("Pseudo manquant : recharge la page et réessaie."));
+  if (!name) return Promise.reject(new Error(tr("err.usernameMissingReloadThe")));
   const bio = typeof draft?.bio === "string" ? draft.bio.trim().slice(0, MAX_BIO) : "";
   const links = cleanLinks(draft?.links);
   const background = cleanBackground(draft?.background);

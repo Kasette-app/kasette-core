@@ -3,7 +3,7 @@
  * interfaces; `lib/kaspa/index.ts` picks the mock or testnet implementation.
  *
  *   WalletProvider     → user's wallet (Kasware, Kastle… later): address, balance, signing
- *   AccessPassProvider → KCC-20 AccessPass covenant: mint / renew / revoke / read
+ *   AccessPassProvider → AccessPass covenant: mint / renew / revoke / read (a covenant output, not a KCC-20 token)
  *   KaspaIndexer       → read side: payment history, network tip
  */
 import type { AccessPassState, KaspaAddress, PaymentStep, Tier, TxReceipt, WalletInfo } from "./types";

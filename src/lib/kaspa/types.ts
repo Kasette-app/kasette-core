@@ -1,7 +1,7 @@
 /**
- * Kaspa-facing types. They mirror what the future KCC-20 AccessPass covenant
- * (Toccata, SilverScript) will expose, so that swapping the mock providers for
- * testnet ones does not ripple through the UI.
+ * Kaspa-facing types. They mirror what the AccessPass covenant (Toccata,
+ * SilverScript) exposes, so that swapping the mock providers for testnet ones
+ * does not ripple through the UI.
  */
 
 /** Subscription tier, also the "class" of an AccessPass token. */
@@ -14,9 +14,9 @@ export type KaspaAddress = string;
 export type KaspaNetwork = "testnet-10" | "mainnet";
 
 /**
- * State carried by the AccessPass UTXO (KCC-20 covenant). Non-transferable:
- * the covenant only allows spending it back to `owner` (renew) or to the
- * issuer (revoke).
+ * State carried by the AccessPass UTXO (covenant output, not a KCC-20 token).
+ * Non-transferable: the covenant only allows spending it back to `owner`
+ * (renew) or to the issuer (revoke).
  *
  * Amounts are in KAS here for readability; the on-chain encoding will use
  * sompi (1 KAS = 100 000 000 sompi), see `kasToSompi`.

@@ -1,0 +1,41 @@
+name: Documentation or extract problem
+description: A dead link, a statement that no longer matches the site, a broken reference in the extract.
+title: "[docs] "
+labels: ["documentation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This template is for documentation and extract problems.
+        For a **security vulnerability**, use the private advisory (see the contact links), not this form.
+        For a broken release or a credit problem, use https://kasette.app/comite/#signaler.
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: File and line, or URL.
+      placeholder: "README.md:42 — https://kasette.app/noeuds/"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong
+      description: What the text or the code says today, and why it is wrong.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What it should say
+      description: The corrected wording or reference, if you have one.
+  - type: textarea
+    id: check
+    attributes:
+      label: How to check
+      description: Command, link, on-chain transaction or screenshot.
+  - type: input
+    id: snapshot
+    attributes:
+      label: Snapshot date
+      description: The date at the top of the README (it tells us whether the issue is already fixed upstream).

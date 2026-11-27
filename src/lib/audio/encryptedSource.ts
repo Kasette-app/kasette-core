@@ -9,6 +9,7 @@ import { useStudio } from "@/store/studioStore";
 import { decryptAudio } from "./encryption";
 import { type Copy, copyKey } from "./copies";
 import { getOffline, offlineId } from "./offline";
+import { tr } from "@/lib/i18n";
 
 /** `release:<txId>:<index>` → its release key and track index. */
 export function parseTrackId(trackId: string): { release: string; index: number } | null {
@@ -26,7 +27,7 @@ function ownKey(release: string, index: number): string | null {
 
 export async function trackKey(trackId: string): Promise<string> {
   const ref = parseTrackId(trackId);
-  if (!ref) throw new Error("Morceau chiffré inconnu.");
+  if (!ref) throw new Error(tr("err.unknownEncryptedTrack"));
   return ownKey(ref.release, ref.index) ?? requestKey(ref.release, ref.index);
 }
 
@@ -45,16 +46,14 @@ export async function decryptedUrl(trackId: string, url: string, copy?: Copy): P
  * the artist may have given a page (Suno, YouTube, Bandcamp…) instead of the
  * audio itself, or the file's server may refuse the browser.
  */
-export const AUDIO_LINK_BROKEN =
-  "Le lien audio de ce titre ne mène pas à un fichier lisible. L'artiste doit publier à nouveau avec un lien direct vers le fichier audio.";
+export const audioLinkBroken = () => tr("audio.linkBroken");
 
 /**
  * Nothing answered at all: the common case is a node that is down or whose
  * public address stopped working, not a bad link. Saying "the artist must
  * republish" then sends everyone looking in the wrong place.
  */
-export const AUDIO_UNREACHABLE =
-  "Le fichier audio n'a pas pu être joint : le nœud qui l'héberge est peut-être hors ligne. Réessaie dans un instant.";
+export const audioUnreachable = () => tr("audio.unreachable");
 
 /** Fetches the file, saying plainly when the link does not lead to one. */
 async function fetchFile(url: string): Promise<Response> {
@@ -63,9 +62,9 @@ async function fetchFile(url: string): Promise<Response> {
     res = await fetch(url);
   } catch {
     // Nothing came back: network refusal, CORS, or a page instead of a file.
-    throw new Error(AUDIO_UNREACHABLE);
+    throw new Error(audioUnreachable());
   }
-  if (!res.ok) throw new Error(`${AUDIO_LINK_BROKEN} (serveur : ${res.status})`);
+  if (!res.ok) throw new Error(`${audioLinkBroken()} ${tr("audio.serverStatus", { s: res.status })}`);
   return res;
 }
 

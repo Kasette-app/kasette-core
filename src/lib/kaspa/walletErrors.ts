@@ -8,6 +8,7 @@ const IDX: Record<string, number> = { en: 0, es: 1, de: 2, pt: 3 };
 const ERRORS: Record<string, Tr> = {
   "Ces mots ne forment pas une phrase de secours valide.": ["These words don't form a valid recovery phrase.", "Estas palabras no forman una frase de recuperación válida.", "Diese Wörter ergeben keine gültige Wiederherstellungsphrase.", "Estas palavras não formam uma frase de recuperação válida."],
   "Ton code doit faire au moins 6 caractères.": ["Your code must be at least 6 characters.", "Tu código debe tener al menos 6 caracteres.", "Dein Code muss mindestens 6 Zeichen haben.", "O teu código tem de ter pelo menos 6 caracteres."],
+  "Ton code doit faire au moins 8 caractères.": ["Your code must be at least 8 characters.", "Tu código debe tener al menos 8 caracteres.", "Dein Code muss mindestens 8 Zeichen haben.", "O teu código tem de ter pelo menos 8 caracteres."],
   "Pas de wallet Kasette dans ce navigateur.": ["No Kasette account in this browser.", "No hay cuenta Kasette en este navegador.", "Kein Kasette-Konto in diesem Browser.", "Não há conta Kasette neste navegador."],
   "Code incorrect.": ["Wrong code.", "Código incorrecto.", "Falscher Code.", "Código incorreto."],
   "L'ouverture sans code n'est pas activée ici.": ["Opening without a code isn't turned on here.", "La apertura sin código no está activada aquí.", "Öffnen ohne Code ist hier nicht aktiviert.", "A abertura sem código não está ativada aqui."],
@@ -21,6 +22,7 @@ const ERRORS: Record<string, Tr> = {
   "Les nœuds Kasette sont injoignables : la sauvegarde n'est pas faite. Réessaie plus tard.": ["The Kasette nodes can't be reached: the backup wasn't made. Try again later.", "No se puede contactar con los nodos de Kasette: la copia no se ha hecho. Inténtalo más tarde.", "Die Kasette-Knoten sind nicht erreichbar: Die Sicherung wurde nicht erstellt. Versuch es später nochmal.", "Os nós do Kasette estão inacessíveis: a cópia não foi feita. Tenta mais tarde."],
   "Aucune sauvegarde pour cette clé d'accès. Utilise tes mots de secours.": ["No backup for this passkey. Use your recovery words.", "No hay copia para esta llave de acceso. Usa tus palabras de recuperación.", "Keine Sicherung für diesen Passkey. Nutze deine Wiederherstellungswörter.", "Não há cópia para esta chave de acesso. Usa as tuas palavras de recuperação."],
   "Cette clé d'accès n'ouvre pas la sauvegarde.": ["This passkey doesn't open the backup.", "Esta llave de acceso no abre la copia.", "Dieser Passkey öffnet die Sicherung nicht.", "Esta chave de acesso não abre a cópia."],
+  "Suppression impossible : les nœuds n'ont pas tous répondu. Réessaie.": ["Deletion failed: not all nodes answered. Try again.", "No se pudo borrar: no todos los nodos respondieron. Inténtalo de nuevo.", "Löschen fehlgeschlagen: nicht alle Knoten haben geantwortet. Versuch es nochmal.", "Não foi possível apagar: nem todos os nós responderam. Tenta de novo."],
 };
 
 /** An account error in the given locale (French is the original). */

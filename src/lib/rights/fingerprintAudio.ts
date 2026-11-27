@@ -9,6 +9,7 @@
 import { tracks as catalogTracks, communityTracks } from "@/lib/api/catalogIndex";
 import { ipfsUrls } from "@/lib/audio/source";
 import { type FingerprintMatch, matches } from "./fingerprint";
+import { tr } from "@/lib/i18n";
 
 /** Seconds of audio fingerprinted (from the start). */
 const SECONDS = 90;
@@ -61,9 +62,9 @@ export async function fingerprintAudio(data: ArrayBuffer): Promise<number[]> {
   try {
     M.HEAP16.set(pcm, buf / 2);
     if (!M._chromaprint_start(cp, audio.sampleRate, 1) || !M._chromaprint_feed(cp, buf, pcm.length) || !M._chromaprint_finish(cp)) {
-      throw new Error("Empreinte impossible");
+      throw new Error(tr("audio.fingerprintFailed"));
     }
-    if (!M._chromaprint_get_raw_fingerprint(cp, fpPtr, sizePtr)) throw new Error("Empreinte impossible");
+    if (!M._chromaprint_get_raw_fingerprint(cp, fpPtr, sizePtr)) throw new Error(tr("audio.fingerprintFailed"));
     const size = M.HEAP32[sizePtr / 4]!;
     const items = M.HEAP32[fpPtr / 4]!;
     const out = Array.from(M.HEAP32.subarray(items / 4, items / 4 + size));

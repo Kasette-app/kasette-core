@@ -36,6 +36,7 @@ import {
 } from "./covenant";
 import { kastleSendError, requireKastle } from "./kastle";
 import { ADDRESS_PREFIX } from "../address";
+import { tr } from "@/lib/i18n";
 
 /** Sompi locked in the pass output, returned by `close` after expiry. */
 /**
@@ -187,7 +188,7 @@ async function build(outputs: { address: string; amount: string }[], payload: st
     throw kastleSendError(e);
   }
   if (built.transactions.length !== 1) {
-    throw new KaspaError("NETWORK", "Trop de petites sommes dans le wallet : regroupe-les dans Kastle, puis réessaie.");
+    throw new KaspaError("NETWORK", tr("err.tooManySmallAmounts"));
   }
   return built.transactions[0]!.txJson;
 }
@@ -238,7 +239,7 @@ export async function renewPass(treasuryAddress: string, current: OnChainPass, t
 
   const change = tx.outputs[2];
   if (tx.outputs.length !== 3 || !change || tx.version !== 0) {
-    throw new KaspaError("NETWORK", "Transaction de renouvellement inattendue : réessaie avec un peu plus de KAS de test.");
+    throw new KaspaError("NETWORK", tr("err.unexpectedRenewalTransactionTry"));
   }
   change.value = String(Number(change.value) + current.amount - COVENANT_INPUT_FEE);
   const owned = tx.inputs.map((_, i) => ({ inputIndex: i }));
@@ -277,7 +278,7 @@ export const canClose = (pass: OnChainPass, daa: number) => pass.version >= 2 &&
  */
 export async function closePass(pass: OnChainPass, treasuryAddress: string): Promise<string> {
   if (!canClose(pass, await getVirtualDaa())) {
-    throw new KaspaError("NETWORK", "Ce pass n'est pas encore expiré : sa caution reste bloquée jusqu'à la fin de l'abonnement.");
+    throw new KaspaError("NETWORK", tr("err.thisPassHasnT"));
   }
   const fee = Math.min(CLOSE_FEE, MAX_CLOSE_FEE);
   const redeem = redeemScript(pubkeyOfAddress(treasuryAddress), pass.state, pass.version);

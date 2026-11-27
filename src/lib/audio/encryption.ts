@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n";
 /**
  * Audio files encrypted before they leave the artist's browser (roadmap,
  * phase 8): whatever host keeps a copy (Sia, IPFS, a cache), it is noise
@@ -94,7 +95,7 @@ export async function deriveSubkey(base: string, context: string): Promise<strin
 export type EncryptedHeader = { chunkSize: number; size: number; chunks: number };
 
 export function readHeader(head: Uint8Array): EncryptedHeader {
-  if (head.length < HEADER || MAGIC.some((m, i) => head[i] !== m) || head[4] !== VERSION) throw new Error("Fichier audio chiffré invalide.");
+  if (head.length < HEADER || MAGIC.some((m, i) => head[i] !== m) || head[4] !== VERSION) throw new Error(tr("err.invalidEncryptedAudioFile"));
   const view = new DataView(head.buffer, head.byteOffset, head.byteLength);
   const chunkSize = view.getUint32(5);
   const size = Number(view.getBigUint64(9));

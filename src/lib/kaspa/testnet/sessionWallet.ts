@@ -19,6 +19,7 @@ import { usingKasetteWallet } from "./kastle";
 import { NETWORK } from "@/config/constants";
 import { api, clearApiCache } from "./chain";
 import { kastleSendError, requireKastle } from "./kastle";
+import { tr } from "@/lib/i18n";
 
 const KEY = "kasette.session.key";
 const OWNER = "kasette.session.owner";
@@ -54,7 +55,7 @@ function connectRpc(): Promise<InstanceType<Sdk["RpcClient"]>> {
       await Promise.race([
         rpc.connect(),
         new Promise((_, reject) => {
-          timer = setTimeout(() => reject(new Error("Nœud Kaspa trop lent : réessaie.")), CONNECT_TIMEOUT_MS);
+          timer = setTimeout(() => reject(new Error(tr("err.kaspaNodeTooSlow"))), CONNECT_TIMEOUT_MS);
         }),
       ]);
     } finally {
@@ -122,14 +123,14 @@ export async function topUpSession(w: SessionWallet, kas: number): Promise<strin
 /** Signs and submits a transaction from the built-in wallet: self-send with `payload`, or everything to `to`. */
 async function spend(payload: string | null, to?: string): Promise<string> {
   const key = read(KEY);
-  if (!key) throw new Error("Pas de wallet intégré dans ce navigateur.");
+  if (!key) throw new Error(tr("err.noBuiltInWallet"));
   const k = await sdk();
   const priv = new k.PrivateKey(key);
   const address = priv.toAddress(NETWORK).toString();
   const rpc = await connectRpc();
   try {
     const { entries } = await rpc.getUtxosByAddresses([address]);
-    if (!entries.length) throw new Error("Wallet intégré vide : recharge-le depuis Kastle.");
+    if (!entries.length) throw new Error(tr("err.builtInWalletEmpty"));
     const created = await k.createTransactions({
       entries,
       outputs: [],

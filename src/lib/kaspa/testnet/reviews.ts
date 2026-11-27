@@ -52,6 +52,7 @@ import { KaspaError } from "../types";
 import { clearApiCache, fullTransactions } from "./chain";
 import { kastleSendError, requireKastle } from "./kastle";
 import { isAddress } from "../address";
+import { tr } from "@/lib/i18n";
 
 /** Kasette's reviewer wallet (public address); defaults to the payment address. */
 export const REVIEWER_ADDRESS: string = process.env.NEXT_PUBLIC_KASETTE_REVIEWER_ADDRESS || SUBSCRIPTION_COVENANT_ADDRESS;
@@ -128,7 +129,7 @@ const when = (tx: ApiTx) => tx.accepting_block_time ?? tx.block_time ?? 0;
 
 async function send(to: string, payload: string, sompi = SOMPI): Promise<string> {
   if (!isAddress(REVIEWER_ADDRESS)) {
-    throw new KaspaError("NOT_IMPLEMENTED", "Adresse de revue Kasette non configurée (NEXT_PUBLIC_KASETTE_REVIEWER_ADDRESS).");
+    throw new KaspaError("NOT_IMPLEMENTED", tr("err.kasetteReviewAddressNot"));
   }
   try {
     const txId = await requireKastle().sendKaspa(to, sompi, { payload: toHex(payload) });
@@ -161,7 +162,7 @@ export function decideReview(request: ReviewRequest, approved: boolean, reason =
 
 /** Validator side: votes to let an address in or out of the list. */
 export function voteMember(op: MemberVote["op"], target: string, slash = false): Promise<string> {
-  if (!isAddress(target)) throw new KaspaError("NOT_IMPLEMENTED", "Adresse Kaspa invalide pour ce réseau.");
+  if (!isAddress(target)) throw new KaspaError("NOT_IMPLEMENTED", tr("err.kaspaAddressNotValid"));
   return send(REVIEWER_ADDRESS, `${MEMBER}${op === "add" ? "+" : slash ? "!" : "-"}:${target}`);
 }
 
@@ -202,7 +203,7 @@ export function appealCase(caseTxId: string): Promise<string> {
 
 /** Validator side: deposits (or tops up) their bond with the registry. */
 export function depositBond(kas: number): Promise<string> {
-  if (!(kas > 0)) throw new KaspaError("NOT_IMPLEMENTED", "Montant de caution invalide.");
+  if (!(kas > 0)) throw new KaspaError("NOT_IMPLEMENTED", tr("err.invalidBondAmount"));
   return send(REVIEWER_ADDRESS, BOND, Math.round(kas * 100_000_000));
 }
 
@@ -213,7 +214,7 @@ export function refundBond(validator: string, sompi: number): Promise<string> {
 
 /** Validator side: votes a split of the network share (percents adding up to 100). */
 export function voteSplit(split: ShareSplit): Promise<string> {
-  if (!validSplit(split)) throw new KaspaError("NOT_IMPLEMENTED", "La répartition doit faire 100 % en nombres entiers.");
+  if (!validSplit(split)) throw new KaspaError("NOT_IMPLEMENTED", tr("err.theSplitMustAdd"));
   return send(REVIEWER_ADDRESS, SPLIT + encodeSplit(split));
 }
 

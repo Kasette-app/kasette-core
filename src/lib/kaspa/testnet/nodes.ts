@@ -15,6 +15,7 @@ import { KaspaError } from "../types";
 import { clearApiCache, fullTransactions } from "./chain";
 import { kastleSendError, requireKastle } from "./kastle";
 import { REVIEWER_ADDRESS } from "./reviews";
+import { tr } from "@/lib/i18n";
 
 const PREFIX = "kasette:node:1:";
 /** Smallest amount Kastle sends (0.2 KAS of test). */
@@ -118,7 +119,7 @@ export async function refundNodeBond(operator: string, sompi: number): Promise<s
  */
 export async function announceNode(node: { url: string; sia?: string; name: string }, bondKas = 0): Promise<string> {
   const url = clean(node.url);
-  if (!url) throw new KaspaError("NETWORK", "Adresse du nœud invalide : https://… (ou http://127.0.0.1 pour un test).");
+  if (!url) throw new KaspaError("NETWORK", tr("err.invalidNodeAddressHttps"));
   const sompi = Math.max(SOMPI, Math.round(bondKas * 100_000_000));
   return send({ u: url, ...(clean(node.sia) && { s: clean(node.sia) }), n: node.name.trim().slice(0, 60) }, sompi);
 }

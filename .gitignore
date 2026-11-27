@@ -1,0 +1,15 @@
+# Runtime data of the key gateway: node secret, encrypted track keys, town state.
+# A host that clones this repository and runs `gateway/server.mjs` creates them.
+gateway/data/
+
+# Node and build artefacts
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+
+# Environment files (only the examples are meant to be committed)
+.env
+.env.*
+!.env.example
